@@ -167,11 +167,11 @@ namespace SceneLimits
 			// 1. the scene's actor tags
 			const bool gTop = Has(g.tags, "ontop"), gBottom = Has(g.tags, "onbottom"), rTop = Has(r.tags, "ontop"), rBottom = Has(r.tags, "onbottom");
 			if ((gTop && !rTop) || (rBottom && !gBottom)) {
-				a_why = "actor tags (ontop / onbottom)";
+				a_why = Tr("actor tags (ontop / onbottom)");
 				return true;
 			}
 			if ((rTop && !gTop) || (gBottom && !rBottom)) {
-				a_why = "actor tags (ontop / onbottom)";
+				a_why = Tr("actor tags (ontop / onbottom)");
 				return false;
 			}
 			// 2. the scene's tags: cowgirl and the like put the one with the vagina on top, missionary and the like the one with the penis
@@ -181,7 +181,7 @@ namespace SceneLimits
 				const bool gHas = (OStimData::ActionRequirements(a.type, 0) & want) != 0;
 				const bool rHas = (OStimData::ActionRequirements(a.type, 1) & want) != 0;
 				if (gHas != rHas) {
-					a_why = fem ? "scene tag (cowgirl, femdom...): the vagina is on top" : "scene tag (missionary, doggy...): the penis is on top";
+					a_why = fem ? Tr("scene tag (cowgirl, femdom...): the vagina is on top") : Tr("scene tag (missionary, doggy...): the penis is on top");
 					return gHas;
 				}
 			}
@@ -189,15 +189,15 @@ namespace SceneLimits
 			// 3. postures: whoever is lying down while the other is not is underneath
 			const bool gLies = OStimData::HasAny(g.tags, kLying), rLies = OStimData::HasAny(r.tags, kLying);
 			if (gLies != rLies) {
-				a_why = "postures (the one lying down is underneath)";
+				a_why = Tr("postures (the one lying down is underneath)");
 				return !gLies;
 			}
 			// 4. the scene says the receiver does the moving
 			if (a.performer == a.target && a.performer != a.actor) {
-				a_why = "performer (the receiver does the moving)";
+				a_why = Tr("performer (the receiver does the moving)");
 				return false;
 			}
-			a_why = "the action (the giver leads)";
+			a_why = Tr("the action (the giver leads)");
 			return true;
 		}
 
@@ -209,13 +209,13 @@ namespace SceneLimits
 			// Your own lines: the scene itself, then the first of its tags with one.
 			if (const auto it = g_userScene.find(s.id); it != g_userScene.end()) {
 				for (std::size_t i = 0; i < n && i < it->second.size(); ++i) out.roles[i] = it->second[i];
-				out.why = "your scene_roles_user.txt (scene)";
+				out.why = Tr("your scene_roles_user.txt (scene)");
 				return out;
 			}
 			for (const auto& [tag, roles] : g_userTag) {
 				if (!OStimData::HasAny(s.tags, { tag })) continue;
 				for (std::size_t i = 0; i < n && i < roles.size(); ++i) out.roles[i] = roles[i];
-				out.why = std::format("your scene_roles_user.txt (tag {})", tag);
+				out.why = I18n::Fmt(Tr("your scene_roles_user.txt (tag {})"), tag);
 				return out;
 			}
 			std::vector<int> active(n, 0), passive(n, 0);
@@ -237,7 +237,7 @@ namespace SceneLimits
 				if (active[i] > 0 && passive[i] == 0) out.roles[i] = Role::kActive;
 				else if (passive[i] > 0 && active[i] == 0) out.roles[i] = Role::kPassive;
 			}
-			out.why = why.empty() ? "nothing in it puts anyone on top" : why;
+			out.why = why.empty() ? Tr("nothing in it puts anyone on top") : why;
 			return out;
 		}
 
@@ -250,7 +250,7 @@ namespace SceneLimits
 				const auto it = g_userScene.find(s->id);
 				if (it == g_userScene.end()) {
 					auto out = Classify(s->destination, a_hop + 1);
-					if (!out.why.empty()) out.why = std::format("transition to {}: {}", s->destination, out.why);
+					if (!out.why.empty()) out.why = I18n::Fmt(Tr("transition to {}: {}"), s->destination, out.why);
 					return out;
 				}
 			}
@@ -343,7 +343,7 @@ namespace SceneLimits
 
 		std::mutex g_lock;  // after Scenes::Lock() and Settings::lock; taken before g_roleLock
 		std::unordered_map<int, Thread> g_threads;
-		std::string g_last = "none yet";
+		std::string g_last = Tr("none yet");
 		std::atomic_bool g_menuTask = false;
 		std::atomic<std::uint32_t> g_menuTrims = 0;
 		float g_nextMenuCheck = 0.0f;
@@ -366,7 +366,7 @@ namespace SceneLimits
 			return { Settings::General::bEnabled && S::bEnabled, S::bPlayer, S::bTakeOverAuto, S::bRedirect, S::bNotify, S::fAutoInterval };
 		}
 
-		std::string DirText(Dir d) { return d == Dir::kPassive ? "passive scenes only" : (d == Dir::kAggressive ? "aggressive scenes only" : "no limit"); }
+		std::string DirText(Dir d) { return d == Dir::kPassive ? Tr("passive scenes only") : (d == Dir::kAggressive ? Tr("aggressive scenes only") : Tr("no limit")); }
 
 		// The first limit a scene breaks, as a line for the player.
 		const Limit* Breaks(const Thread& k, const std::vector<Role>& a_roles)
@@ -462,7 +462,7 @@ namespace SceneLimits
 			k.targetUntil = Scenes::Now() + kTargetTimeout;
 			Remember(k, a_id);
 			Papyrus::NavigateTo(k.tid, a_id);
-			g_last = std::format("thread {}: {} {} -> {}", k.tid, a_why, k.scene, a_id);
+			g_last = I18n::Fmt(Tr("thread {}: {} {} -> {}"), k.tid, a_why, k.scene, a_id);
 			logger::info("Scene limits: {}", g_last);
 			Debug::Log(Debug::Cat::Scene, "scene limits: {}", g_last);
 		}
@@ -474,7 +474,7 @@ namespace SceneLimits
 			k.wide = false;
 			if (k.ownAuto) Papyrus::StartAutoMode(k.tid);  // OStim's own auto mode is better than none
 			k.ownAuto = false;
-			g_last = std::format("thread {}: {}; left to OStim", k.tid, a_why);
+			g_last = I18n::Fmt(Tr("thread {}: {}; left to OStim"), k.tid, a_why);
 			logger::info("Scene limits: {}", g_last);
 		}
 
@@ -484,7 +484,7 @@ namespace SceneLimits
 			if (!k.ownAuto) return;
 			k.ownAuto = false;
 			Papyrus::StartAutoMode(k.tid);
-			g_last = std::format("thread {}: auto mode handed back", k.tid);
+			g_last = I18n::Fmt(Tr("thread {}: auto mode handed back"), k.tid);
 		}
 
 		// Move the thread to a scene that fits: one within navigation range (OStim walks there). Nothing near: a second, wider look.
@@ -515,12 +515,12 @@ namespace SceneLimits
 						k->nextAuto = Scenes::Now() + 5.0f;  // nothing to change to from here; look again soon
 						return;
 					}
-					GiveUp(*k, "no scene within reach fits the actors");
+					GiveUp(*k, Tr("no scene within reach fits the actors"));
 				});
 			});
 		}
 
-		std::string PersName(int a_pers) { return Face::Engine::PersonalityName(a_pers); }
+		std::string PersName(int a_pers) { return Tr(Face::Engine::PersonalityName(a_pers)); }
 
 		// The thread is on a scene that does not fit: send it somewhere that does.
 		void Check(Thread& k, const Config& c, float now)
@@ -533,7 +533,7 @@ namespace SceneLimits
 					return;  // still walking there
 				} else if (++k.failures >= 3) {
 					k.target.clear();
-					GiveUp(k, "OStim never reached the scenes it was sent to");  // stop fighting it
+					GiveUp(k, Tr("OStim never reached the scenes it was sent to"));  // stop fighting it
 					return;
 				}
 				k.target.clear();
@@ -543,10 +543,10 @@ namespace SceneLimits
 			const Limit* broken = Breaks(k, roles);
 			if (!broken) return;
 			++k.redirects;
-			const std::string why = broken->dir == Dir::kPassive ? std::format("{} ({}) isn't ready to take the lead", broken->name, PersName(broken->pers))
-																 : std::format("{} ({}) won't be underneath", broken->name, PersName(broken->pers));
+			const std::string why = broken->dir == Dir::kPassive ? I18n::Fmt(Tr("{} ({}) isn't ready to take the lead"), broken->name, PersName(broken->pers))
+																 : I18n::Fmt(Tr("{} ({}) won't be underneath"), broken->name, PersName(broken->pers));
 			if (k.player && c.notify) Papyrus::Notify("OSIS: " + why);
-			Move(k, kRedirectRange, false, "redirected (" + why + ")");
+			Move(k, kRedirectRange, false, Tr("redirected (") + why + ")");
 		}
 
 		void OnAutoMode(int a_tid, bool a_on)
@@ -561,14 +561,14 @@ namespace SceneLimits
 			if (k->ownAuto && k->player && now - k->stoppedAt > kStopGrace) {
 				// Auto mode looked on to the player and they pressed OStim's auto-mode key: hand it back.
 				k->ownAuto = false;
-				g_last = std::format("thread {}: auto mode off (player)", a_tid);
+				g_last = I18n::Fmt(Tr("thread {}: auto mode off (player)"), a_tid);
 				return;
 			}
 			k->stoppedAt = now;
 			if (!k->ownAuto) {
 				k->ownAuto = true;
 				k->nextAuto = now + RandF(2.0f, 6.0f);
-				g_last = std::format("thread {}: auto mode taken over (scenes that fit the limits)", a_tid);
+				g_last = I18n::Fmt(Tr("thread {}: auto mode taken over (scenes that fit the limits)"), a_tid);
 				logger::info("Scene limits: {}", g_last);
 			}
 		}
@@ -589,9 +589,9 @@ namespace SceneLimits
 			for (const auto& l : k.limits) {
 				if (l.dir == Dir::kNone) continue;
 				if (!out.empty()) out += "; ";
-				out += std::format("{} ({}): {}{}", l.name, PersName(l.pers), DirText(l.dir), l.lifted ? ", lifted: their own orgasm has come" : (l.yields ? ", not limited: their partner wants the same role" : ""));
+				out += std::format("{} ({}): {}{}", l.name, PersName(l.pers), DirText(l.dir), l.lifted ? Tr(", lifted: their own orgasm has come") : (l.yields ? Tr(", not limited: their partner wants the same role") : ""));
 			}
-			return out.empty() ? std::string("nobody is limited") : out;
+			return out.empty() ? std::string(Tr("nobody is limited")) : out;
 		}
 
 		void Refresh(Scenes::Thread& t, bool a_sceneChanged)
@@ -655,7 +655,7 @@ namespace SceneLimits
 				k.signature = sig;
 				k.giveUp = false;
 				k.failures = 0;
-				g_last = std::format("thread {}: {}", k.tid, LimitsText(k));
+				g_last = I18n::Fmt(Tr("thread {}: {}"), k.tid, LimitsText(k));
 				if (!sig.empty()) logger::info("Scene limits: {}", g_last);
 				Debug::Log(Debug::Cat::Scene, "scene limits: {}", g_last);
 			}
@@ -752,7 +752,7 @@ namespace SceneLimits
 	{
 		std::unique_lock<std::mutex> held;
 		const auto& c = ClassifiedFor(a_scene, held);
-		if (c.roles.empty()) return "unknown scene";
+		if (c.roles.empty()) return Tr("unknown scene");
 		return std::format("[{}] {}", RolesText(c.roles), c.why);
 	}
 
@@ -798,7 +798,7 @@ namespace SceneLimits
 				if (k.ownAuto && !k.pending && k.target.empty() && now >= k.nextAuto) {
 					k.nextAuto = now + c.interval * RandF(0.6f, 1.4f);
 					++k.steps;
-					Move(k, kAutoRange, true, "auto mode");
+					Move(k, kAutoRange, true, Tr("auto mode"));
 				}
 			}
 			if (now >= k.nextCheck) {
@@ -829,11 +829,11 @@ namespace SceneLimits
 		for (const auto& [tid, k] : g_threads) {
 			for (const auto& lim : k.limits) {
 				if (lim.id != a_actor->GetFormID()) continue;
-				if (!k.enabled) return "off";
+				if (!k.enabled) return Tr("off");
 				if (!k.consent) return "none (not a consensual scene)";
 				if (k.limits.size() < 2) return "none (alone in the scene)";
 				if (lim.dir == Dir::kNone) return std::format("none ({})", PersName(lim.pers));
-				return std::format("{} ({}){}", DirText(lim.dir), PersName(lim.pers), lim.lifted ? ", lifted: their own orgasm has come" : (lim.yields ? ", not limited: their partner wants the same role" : ""));
+				return std::format("{} ({}){}", DirText(lim.dir), PersName(lim.pers), lim.lifted ? Tr(", lifted: their own orgasm has come") : (lim.yields ? Tr(", not limited: their partner wants the same role") : ""));
 			}
 		}
 		return "not in a scene";
@@ -850,9 +850,9 @@ namespace SceneLimits
 			driven += k.ownAuto;
 			redirects += k.redirects;
 			steps += k.steps;
-			scenes += std::format("\nThread {} is on {}: {}; {}", tid, k.scene, ExplainRoles(k.scene), LimitsText(k));
+			scenes += I18n::Fmt(Tr("\nThread {} is on {}: {}; {}"), tid, k.scene, ExplainRoles(k.scene), LimitsText(k));
 		}
-		return std::format("{} thread(s) limited by personality ({} on our auto mode; {} auto step(s), {} redirect(s)); scene menu trimmed {} time(s){}\nLast: {}",
+		return I18n::Fmt(Tr("{} thread(s) limited by personality ({} on our auto mode; {} auto step(s), {} redirect(s)); scene menu trimmed {} time(s){}\nLast: {}"),
 			limited, driven, steps, redirects, g_menuTrims.load(), scenes, g_last);
 	}
 }

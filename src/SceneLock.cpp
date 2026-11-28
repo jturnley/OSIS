@@ -47,7 +47,7 @@ namespace SceneLock
 
 		std::mutex g_lock;  // after Scenes::Lock() and Settings::lock
 		std::unordered_map<int, Lock> g_locks;
-		std::string g_last = "none yet";
+		std::string g_last = Tr("none yet");
 		std::atomic_bool g_menuTask = false;
 		std::atomic<std::uint32_t> g_menuTrims = 0;
 		float g_nextMenuCheck = 0.0f;
@@ -151,7 +151,7 @@ namespace SceneLock
 			Remember(k, a_id);
 			if (a_warp) Papyrus::WarpTo(k.tid, a_id, k.player);
 			else Papyrus::NavigateTo(k.tid, a_id);
-			g_last = std::format("thread {}: {} {} -> {}{}", k.tid, a_why, k.scene, a_id, a_warp ? " (warp)" : "");
+			g_last = I18n::Fmt(Tr("thread {}: {} {} -> {}{}"), k.tid, a_why, k.scene, a_id, a_warp ? Tr(" (warp)") : "");
 			logger::info("Scene lock: {}", g_last);
 		}
 
@@ -160,7 +160,7 @@ namespace SceneLock
 			k.unavailable = true;
 			if (k.ownAuto) Papyrus::StartAutoMode(k.tid);  // OStim's own auto mode is better than none
 			k.ownAuto = false;
-			g_last = std::format("thread {}: {}; left to OStim", k.tid, a_why);
+			g_last = I18n::Fmt(Tr("thread {}: {}; left to OStim"), k.tid, a_why);
 			logger::warn("Scene lock: {}", g_last);
 		}
 
@@ -215,7 +215,7 @@ namespace SceneLock
 							auto* k = Find(a_tid);
 							if (!k) return;
 							k->pending = false;
-							if (id.empty()) GiveUp(*k, "no non-consensual scene fits its actors and furniture");
+							if (id.empty()) GiveUp(*k, Tr("no non-consensual scene fits its actors and furniture"));
 							else if (id != k->scene) Go(*k, id, true, a_why);
 						});
 					});
@@ -234,14 +234,14 @@ namespace SceneLock
 					return;  // still walking there
 				} else if (++k.failures >= 3) {
 					k.target.clear();
-					GiveUp(k, "OStim never reached the non-consensual scenes it was sent to");  // stop fighting it
+					GiveUp(k, Tr("OStim never reached the non-consensual scenes it was sent to"));  // stop fighting it
 					return;
 				}
 				k.target.clear();
 			}
 			if (k.scene.empty() || SceneLock::Allowed(k.scene)) return;
 			++k.redirects;
-			Move(k, kRedirectRange, "redirected");
+			Move(k, kRedirectRange, Tr("redirected"));
 		}
 
 		void Engage(Lock& k, std::string_view a_why, float now)
@@ -249,7 +249,7 @@ namespace SceneLock
 			if (k.locked) return;
 			k.locked = true;
 			k.nextAutoCheck = 0.0f;
-			g_last = std::format("thread {}: {}; scenes limited to non-consensual ones", k.tid, a_why);
+			g_last = I18n::Fmt(Tr("thread {}: {}; scenes limited to non-consensual ones"), k.tid, a_why);
 			logger::info("Scene lock: {}", g_last);
 			Check(k, now);
 		}
@@ -266,14 +266,14 @@ namespace SceneLock
 			if (k->ownAuto && k->player && now - k->stoppedAt > kStopGrace) {
 				// Auto mode looked on to the player and they pressed OStim's auto-mode key: hand it back.
 				k->ownAuto = false;
-				g_last = std::format("thread {}: auto mode off (player)", a_tid);
+				g_last = I18n::Fmt(Tr("thread {}: auto mode off (player)"), a_tid);
 				return;
 			}
 			k->stoppedAt = now;
 			if (!k->ownAuto) {
 				k->ownAuto = true;
 				k->nextAuto = now + a_interval * RandF(0.6f, 1.4f);
-				g_last = std::format("thread {}: auto mode taken over (non-consensual scenes only)", a_tid);
+				g_last = I18n::Fmt(Tr("thread {}: auto mode taken over (non-consensual scenes only)"), a_tid);
 				logger::info("Scene lock: {}", g_last);
 			}
 		}
@@ -354,7 +354,7 @@ namespace SceneLock
 			ReadActors(k, t);
 			k.scene = Lower(t.sceneID);
 			if (!t.consent) {
-				Engage(k, t.spellNonConsent ? "started by the player's spell" : "started in a non-consensual scene", now);
+				Engage(k, t.spellNonConsent ? Tr("started by the player's spell") : Tr("started in a non-consensual scene"), now);
 				return;
 			}
 		}
@@ -365,7 +365,7 @@ namespace SceneLock
 			if (!OStimData::HasAny(a_meta, NCTags())) return;
 			Task([tid]() {
 				std::scoped_lock l(g_lock);
-				if (auto* k = Find(tid)) Engage(*k, "started as non-consensual (thread metadata)", Scenes::Now());
+				if (auto* k = Find(tid)) Engage(*k, Tr("started as non-consensual (thread metadata)"), Scenes::Now());
 			});
 		});
 	}
@@ -380,7 +380,7 @@ namespace SceneLock
 		ReadActors(k, t);
 		k.scene = Lower(t.sceneID);
 		if (!k.locked) {
-			if (!t.consent && now - t.start < kStartWindow) Engage(k, "turned non-consensual as it started", now);
+			if (!t.consent && now - t.start < kStartWindow) Engage(k, Tr("turned non-consensual as it started"), now);
 			return;
 		}
 		Check(k, now);
@@ -417,7 +417,7 @@ namespace SceneLock
 			if (k.ownAuto && !k.pending && k.target.empty() && now >= k.nextAuto) {
 				k.nextAuto = now + c.interval * RandF(0.6f, 1.4f);
 				++k.steps;
-				Move(k, kAutoRange, "auto mode");
+				Move(k, kAutoRange, Tr("auto mode"));
 			}
 			if (now >= k.nextCheck) {
 				k.nextCheck = now + 1.0f;
@@ -454,8 +454,8 @@ namespace SceneLock
 			redirects += k.redirects;
 			steps += k.steps;
 		}
-		return std::format("{} non-consensual thread(s) held to non-consensual scenes ({} on our auto mode; {} auto step(s), {} redirect(s)); "
-		                   "scene menu trimmed {} time(s)\nLast: {}",
+		return I18n::Fmt(Tr("{} non-consensual thread(s) held to non-consensual scenes ({} on our auto mode; {} auto step(s), {} redirect(s)); "
+		                   "scene menu trimmed {} time(s)\nLast: {}"),
 			locked, driven, steps, redirects, g_menuTrims.load(), g_last);
 	}
 }

@@ -29,8 +29,8 @@ namespace Compat
 		auto plugin = [&](const char* name, Module m) {
 			if (dh && dh->LookupModByName(name)) {
 				g_yield[m] = true;
-				g_reason[m] = std::format("stood down: {} is active", name);
-				g_conflicts.push_back(std::format("{} is active: the {} module is off", name, kModuleName[m]));
+				g_reason[m] = I18n::Fmt(Tr("stood down: {} is active"), name);
+				g_conflicts.push_back(I18n::Fmt(Tr("{} is active: the {} module is off"), name, Tr(kModuleName[m])));
 			}
 		};
 		// The original OSED mods, then this project's Papyrus fallback (renamed so it never
@@ -45,8 +45,8 @@ namespace Compat
 		plugin("OSED Reborn Lip-Sync.esp", kLipSync);
 		if (GetModuleHandleW(L"SoftbodyArousal.dll")) {
 			g_yield[kArousal] = true;
-			g_reason[kArousal] = "stood down: SoftbodyArousal.dll is loaded";
-			g_conflicts.push_back("SoftbodyArousal.dll is loaded: the Arousal module is off");
+			g_reason[kArousal] = Tr("stood down: SoftbodyArousal.dll is loaded");
+			g_conflicts.push_back(Tr("SoftbodyArousal.dll is loaded: the Arousal module is off"));
 		}
 		for (const auto& c : g_conflicts) logger::warn("{} (disable that mod to use the DLL's version)", c);
 		// Not an old version of ours, just another mod that moves the mouth; see LipSync::bYieldToDDF.
@@ -56,7 +56,7 @@ namespace Compat
 		g_ddf = dh && dh->LookupModByName("TMS_DynamicDialogue.esp");
 		if (g_ddf) logger::info("Dynamic Dialogue Framework is active: Lip-Sync leaves an actor's mouth to a line DDF is speaking (bYieldToDDF), and syncs the moans between lines");
 		g_ahegao = dh && dh->LookupModByName("AhegaoExpressions.esp");
-		logger::info("Ahegao Expressions {}", g_ahegao ? "is installed: the Faces module stands down while bAhegaoAutoYield is on" : "not found");
+		logger::info("Ahegao Expressions {}", g_ahegao ? "is installed: the Faces module stands down while bAhegaoAutoYield is on" : Tr("not found"));
 	}
 
 	// Read without Settings::lock: callers hold other modules' locks, and a stale bool is harmless.
@@ -74,7 +74,7 @@ namespace Compat
 	std::string Reason(Module m)
 	{
 		if (g_yield[m]) return g_reason[m];
-		if (m == kFace && AhegaoYield()) return g_ahegao ? "stood down: Ahegao Expressions is installed" : "stood down: set to always yield to an ahegao mod";
+		if (m == kFace && AhegaoYield()) return g_ahegao ? Tr("stood down: Ahegao Expressions is installed") : Tr("stood down: set to always yield to an ahegao mod");
 		return {};
 	}
 
@@ -88,6 +88,6 @@ namespace Compat
 	{
 		if (g_notified || g_conflicts.empty()) return;
 		g_notified = true;
-		Papyrus::Notify(std::format("OSIS: {} old mod(s) still active; see the Status page.", g_conflicts.size()));
+		Papyrus::Notify(I18n::Fmt(Tr("OSIS: {} old mod(s) still active; see the Status page."), g_conflicts.size()));
 	}
 }

@@ -859,7 +859,7 @@ namespace MoanVolume
 
 	std::string Describe(RE::Actor* a_actor)
 	{
-		if (!a_actor) return "none";
+		if (!a_actor) return Tr("none");
 		const auto c = ReadCfg();
 		if (!c.on) return "personalities do not shape moans (off)";
 		const int pers = Face::Engine::Archetype(a_actor);
@@ -878,7 +878,7 @@ namespace MoanVolume
 			const auto& r = c.rules[Index(pers)][ph];
 			rules += std::format("{}{}: {}, {}", rules.empty() ? "" : " | ", kPhaseNames[ph], kKindNames[static_cast<std::size_t>(std::clamp(r.kind, 0, 4))], kLevelNames[static_cast<std::size_t>(std::clamp(r.level, 0, 3))]);
 		}
-		return std::format("{} rules [{}] | master x{:.2f}, leveling {}{} | now {}: {}", Face::Engine::PersonalityName(pers), rules, c.master, c.level ? "on" : "off",
+		return std::format("{} rules [{}] | master x{:.2f}, leveling {}{} | now {}: {}", Face::Engine::PersonalityName(pers), rules, c.master, c.level ? Tr("on") : Tr("off"),
 			c.level && !scale.ready ? " (loudness not measured yet)" : "", in ? std::format("stage {}, {}", listed.stage, listed.climaxing ? "climaxing" : kPhaseNames[static_cast<std::size_t>(listed.phase)]) : std::string("not in the hook's table"),
 			in ? std::format("mouth gain x{:.2f}", listed.now.mouth) : std::string("-"));
 	}
@@ -886,11 +886,11 @@ namespace MoanVolume
 	std::string Status()
 	{
 		const auto c = ReadCfg();
-		if (!c.on) return "off";
+		if (!c.on) return Tr("off");
 		const auto s = LipSync::LevelScaleInfo();
-		return std::format("{}; {} voice-set sound(s) shaped as they started ({} muted by a rule), {} corrected afterwards, {} wrong-class takeover tries; {}", g_hooked ? "sound start hook installed" : "no start hook (the per-tick correction does it)",
+		return I18n::Fmt(Tr("{}; {} voice-set sound(s) shaped as they started ({} muted by a rule), {} corrected afterwards, {} wrong-class takeover tries; {}"), g_hooked ? Tr("sound start hook installed") : Tr("no start hook (the per-tick correction does it)"),
 			g_atStart.load() + g_muted.load(), g_muted.load(), g_late.load(), g_rejected.load(),
-			s.ready ? std::format("loudness of {} files measured: quiet below {:.1f} dBFS, loud from {:.1f}", s.count[0] + s.count[1] + s.count[2], s.quietBelow, s.loudFrom)
-					: std::string("loudness not measured yet"));
+			s.ready ? I18n::Fmt(Tr("loudness of {} files measured: quiet below {:.1f} dBFS, loud from {:.1f}"), s.count[0] + s.count[1] + s.count[2], s.quietBelow, s.loudFrom)
+					: std::string(Tr("loudness not measured yet")));
 	}
 }

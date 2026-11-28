@@ -56,7 +56,7 @@ namespace Face::Engine
 		RE::TESGlobal* g_oblushFemale = nullptr;
 		bool g_ostim = false;
 		bool g_oblush = false;
-		std::string g_ahegaoFound = "none detected";
+		std::string g_ahegaoFound = Tr("none detected");
 
 		std::mutex g_dataLock;  // personality overrides, takeover list, voice cache
 		// Personality per actor, in the cosave. The low byte is the personality; kPinnedFlag marks one OSIS settled on by
@@ -353,10 +353,10 @@ namespace Face::Engine
 			if (any({ "crazed", "yandere", "insane" })) return Pers::kCrazed;
 			if (any({ "wild", "feral" })) return Pers::kWild;
 			if (any({ "submissive" })) return EditionPersonality(Pers::kSubmissive);
-			if (any({ "shy", "bashful" })) return 3;
+			if (any({ "shy", Tr("bashful") })) return 3;
 			if (any({ "soft", "gentle", "sweet" })) return 3;
 			if (any({ "excited", "vocal", "sensitive" })) return 2;
-			if (any({ "needy", "passion", "high" })) return 2;
+			if (any({ Tr("needy"), "passion", "high" })) return 2;
 			if (any({ "dominant", "rough", "aggressive" })) return 4;
 			if (any({ "orc", "deep", "command" })) return 4;
 			if (any({ "calm", "quiet", "reserved" })) return 1;
@@ -474,7 +474,7 @@ namespace Face::Engine
 				if (arc) {
 					const int enjEff = EffectiveIntensity(t, a);
 					PulseActor(t, s, a, SelectDominant(t, s, enjEff, Raw(a)), PhrasePhase(t, idx, enjEff), enjEff);
-					SetOwners(s, "Ahegao mod yield", "Ahegao mod yield", "Ahegao mod yield", "Ahegao mod yield");
+					SetOwners(s, Tr("Ahegao mod yield"), Tr("Ahegao mod yield"), Tr("Ahegao mod yield"), Tr("Ahegao mod yield"));
 				}
 				return;
 			}
@@ -488,7 +488,7 @@ namespace Face::Engine
 			e[30] = 7.0f;           // neutral mood
 			e[31] = 0.0f;
 			Output::ApplyPreset(a, e, ym, S::fGlobalStrength, 1.0f, 1.0f, std::max(S::fTransition, 1.5f));
-			SetOwners(s, "Broken", ym ? MouthOwnerLabel(t, s, a, true) : "Broken (slack)", "Broken (vacant)", "Broken (unfocused)");
+			SetOwners(s, Tr("Broken"), ym ? MouthOwnerLabel(t, s, a, true) : Tr("Broken (slack)"), Tr("Broken (vacant)"), Tr("Broken (unfocused)"));
 			const int enjEff = EffectiveIntensity(t, a);
 			PulseActor(t, s, a, SelectDominant(t, s, enjEff, Raw(a)), PhrasePhase(t, idx, enjEff), enjEff);
 		}
@@ -507,7 +507,7 @@ namespace Face::Engine
 			e[30] = 12.0f;          // surprise
 			e[31] = 1.0f;
 			Output::ApplyPreset(a, e, ym, S::fGlobalStrength, 1.0f, 1.0f, 0.25f);
-			SetOwners(s, "Shock", ym ? MouthOwnerLabel(t, s, a, true) : "Shock", "Shock", "Shock");
+			SetOwners(s, Tr("Shock"), ym ? MouthOwnerLabel(t, s, a, true) : Tr("Shock"), Tr("Shock"), Tr("Shock"));
 			if (arc) {
 				const int enjEff = EffectiveIntensity(t, a);
 				PulseActor(t, s, a, SelectDominant(t, s, enjEff, Raw(a)), PhrasePhase(t, idx, enjEff), enjEff);
@@ -557,7 +557,7 @@ namespace Face::Engine
 						Output::Release(a, 0.6f);
 						s.faced = false;
 					}
-					if (arc) SetOwners(s, "Shut down", "Shut down", "Shut down", "Shut down");
+					if (arc) SetOwners(s, Tr("Shut down"), Tr("Shut down"), Tr("Shut down"), Tr("Shut down"));
 					continue;
 				}
 				// The Faces module is off (switched off, an old OSED core or Ahegao Expressions): paint nothing, and
@@ -573,7 +573,7 @@ namespace Face::Engine
 					if (arc) {
 						const int enjEff = EffectiveIntensity(t, a);
 						PulseActor(t, s, a, SelectDominant(t, s, enjEff, Raw(a)), PhrasePhase(t, idx, enjEff), enjEff);
-						const char* owner = !S::bEnabled ? "Faces off" : (Compat::AhegaoYield() ? "Ahegao mod" : "Old OSED core");
+						const char* owner = !S::bEnabled ? Tr("Faces off") : (Compat::AhegaoYield() ? Tr("Ahegao mod") : Tr("Old OSED core"));
 						SetOwners(s, owner, owner, owner, owner);
 					}
 					continue;
@@ -599,7 +599,7 @@ namespace Face::Engine
 					// Only call it an ahegao mod when one is actually installed. Saying "Ahegao mod"
 					// to someone who has none sent at least one person hunting for a mod conflict
 					// that did not exist.
-					const char* owner = AhegaoModInstalled() ? "Ahegao mod" : "External tongue";
+					const char* owner = AhegaoModInstalled() ? Tr("Ahegao mod") : Tr("External tongue");
 					SetOwners(s, owner, owner, owner, owner);
 					if (arc) {
 						const int enjEff = EffectiveIntensity(t, a);
@@ -650,7 +650,7 @@ namespace Face::Engine
 				// A moan riding on the pose rather than owning the mouth. Only overwrite the
 				// label when one is actually playing, or this would clobber "OSED arc" with
 				// "OStim mouth" on every actor the grammar is in fact driving.
-				if (!ym && LipSyncMouthActive(s, a)) s.mouthOwner = "Face + Lip-Sync";
+				if (!ym && LipSyncMouthActive(s, a)) s.mouthOwner = Tr("Face + Lip-Sync");
 				UpdateOSEDTongue(t, s, a, ym);
 			}
 		}
@@ -1115,13 +1115,13 @@ namespace Face::Engine
 
 		std::string MouthOwnerLabel(Thread& t, Slot& s, RE::Actor* a, bool yielded)
 		{
-			if (!yielded) return LipSyncMouthActive(s, a) ? "Face + Lip-Sync" : "OStim mouth";
-			if (LipSyncMouthActive(s, a)) return "Lip-Sync";
-			if (AhegaoYield()) return "Ahegao mod";
-			if (DialogueMouthYielded(t, a)) return "Dialogue/lip-sync";
+			if (!yielded) return LipSyncMouthActive(s, a) ? Tr("Face + Lip-Sync") : Tr("OStim mouth");
+			if (LipSyncMouthActive(s, a)) return Tr("Lip-Sync");
+			if (AhegaoYield()) return Tr("Ahegao mod");
+			if (DialogueMouthYielded(t, a)) return Tr("Dialogue/lip-sync");
 			if (s.ppaYield) return "PPA";
-			if (s.exprOverride) return "OStim override";
-			return "Oral action";
+			if (s.exprOverride) return Tr("OStim override");
+			return Tr("Oral action");
 		}
 
 		float RapidFactor(const Slot& s)
@@ -1203,14 +1203,14 @@ namespace Face::Engine
 
 		const char* ScenarioName(int scenario)
 		{
-			static constexpr std::array names{ "Entry", "Active", "Intense", "Near peak", "Peak", "Breathing", "Wanting", "Brace", "Ending", "Detached" };
-			return scenario >= 0 && scenario < static_cast<int>(names.size()) ? names[scenario] : "Entry";
+			const std::array names{ Tr("Entry"), Tr("Active"), Tr("Intense"), Tr("Near peak"), Tr("Peak"), Tr("Breathing"), Tr("Wanting"), Tr("Brace"), Tr("Ending"), Tr("Detached") };
+			return scenario >= 0 && scenario < static_cast<int>(names.size()) ? names[scenario] : Tr("Entry");
 		}
 
 		const char* DomName(int dom)
 		{
-			static constexpr std::array names{ "Anticipation", "Pleasure", "Plateau", "Distress", "Climax", "Afterglow" };
-			return dom >= 0 && dom < static_cast<int>(names.size()) ? names[dom] : "Pleasure";
+			const std::array names{ Tr("Anticipation"), Tr("Pleasure"), Tr("Plateau"), Tr("Distress"), Tr("Climax"), Tr("Afterglow") };
+			return dom >= 0 && dom < static_cast<int>(names.size()) ? names[dom] : Tr("Pleasure");
 		}
 
 		// Ahegao Expressions drives the whole face on its own schedule: its tongue can come out at
@@ -1311,7 +1311,7 @@ namespace Face::Engine
 		std::string found;
 		if (HasPlugin("AhegaoExpressions.esp")) found = "Ahegao Expressions";
 		if (HasPlugin("OAhegao.esp") || HasPlugin("OAhegaoNG.esp")) found += found.empty() ? "OAhegao" : ", OAhegao";
-		g_ahegaoFound = found.empty() ? "none detected" : found;
+		g_ahegaoFound = found.empty() ? Tr("none detected") : found;
 		logger::info("Face engine: OStim {}, excitement faction {}, OBlush {}, Devious Devices {}, ahegao mods: {}",
 			g_ostim, g_excitement != nullptr, g_oblush, g_kGag != nullptr, g_ahegaoFound);
 	}
@@ -1329,10 +1329,10 @@ namespace Face::Engine
 	std::string AhegaoStatus()
 	{
 		std::string why;
-		if (S::bAhegaoModYield) why = "forced on";
-		else if (detail::AhegaoModInstalled()) why = S::bAhegaoAutoYield ? "Ahegao Expressions is installed" : "";
-		if (!why.empty()) return "Yield ON (" + why + "): no faces written, body only. " + g_ahegaoFound;
-		return "Yield OFF: " + g_ahegaoFound;
+		if (S::bAhegaoModYield) why = Tr("forced on");
+		else if (detail::AhegaoModInstalled()) why = S::bAhegaoAutoYield ? Tr("Ahegao Expressions is installed") : "";
+		if (!why.empty()) return Tr("Yield ON (") + why + Tr("): no faces written, body only. ") + g_ahegaoFound;
+		return Tr("Yield OFF: ") + g_ahegaoFound;
 	}
 
 	float StyleValue() { return detail::StyleValue(); }
@@ -1461,54 +1461,54 @@ namespace Face::Engine
 				source = "SPID";
 				return sp;
 			}
-			if (g_kStoic && a->HasKeyword(g_kStoic)) return source = "Keyword", 1;
-			if (g_kVocal && a->HasKeyword(g_kVocal)) return source = "Keyword", 2;
-			if (g_kShy && a->HasKeyword(g_kShy)) return source = "Keyword", 3;
-			if (g_kDominant && a->HasKeyword(g_kDominant)) return source = "Keyword", 4;
+			if (g_kStoic && a->HasKeyword(g_kStoic)) return source = Tr("Keyword"), 1;
+			if (g_kVocal && a->HasKeyword(g_kVocal)) return source = Tr("Keyword"), 2;
+			if (g_kShy && a->HasKeyword(g_kShy)) return source = Tr("Keyword"), 3;
+			if (g_kDominant && a->HasKeyword(g_kDominant)) return source = Tr("Keyword"), 4;
 #if OSIS_BIO_TABLES
 			if (S::bBioPersonality) {
 				if (const int bio = BioPersonality::Lookup(a); bio >= 0) {
-					source = "Bio";
+					source = Tr("Bio");
 					return EditionPersonality(bio);
 				}
 			}
 #endif
 			if (S::bVoiceArchetype) {
 				if (int va = VoiceArchetype(a); va >= 0) {
-					source = "Voice";
+					source = Tr("Voice");
 					return va;
 				}
 			}
 			if (int v = VanillaAIPersonality(a); v >= 0) {
-				source = "Vanilla AI";
+				source = Tr("Vanilla AI");
 				return v;
 			}
 			if (const int extra = NewPersonalityRoll(a); extra >= 0) {
-				source = "Seed (new type)";
+				source = Tr("Seed (new type)");
 				return extra;
 			}
-			source = "Seed";
+			source = Tr("Seed");
 			return FallbackPersonality(a);
 		}
 
 		// For the debug trace: what each rule says about this actor, in the order ResolvePersonality tries them.
 		std::string ExplainRules(RE::Actor* a)
 		{
-			if (!a) return "none";
+			if (!a) return Tr("none");
 			auto* avo = a->AsActorValueOwner();
 			auto has = [&](RE::BGSKeyword* k) { return k && a->HasKeyword(k); };
-			auto name = [](int p) { return p >= 0 ? PersonalityName(p) : "none"; };
+			auto name = [](int p) { return p >= 0 ? PersonalityName(p) : Tr("none"); };
 			auto* b = a->GetActorBase();
 			const std::uint32_t h = b ? (b->GetFormID() * 2654435761u) >> 8 : 0;
 			const int roll = NewPersonalityRoll(a);
 #if OSIS_BIO_TABLES
-			const std::string bio = S::bBioPersonality ? BioPersonality::Describe(a) : std::string("off");
+			const std::string bio = S::bBioPersonality ? BioPersonality::Describe(a) : std::string(Tr("off"));
 #else
 			const std::string bio = "not in this build";
 #endif
 			const Role role = RoleOf(a);
 			return std::format("role {} | SPID {} | keywords stoic={} vocal={} shy={} dominant={} | bio {} | voice set '{}' -> {} | vanilla AI aggression {:.0f} confidence {:.0f} -> {} | new-type roll {:.3f} vs share {:.2f} -> {} | weighted fallback -> {}",
-				role.companion ? "Companion" : (role.bard ? "bard" : "none"), name(SPIDArchetype(a)), has(g_kStoic), has(g_kVocal), has(g_kShy), has(g_kDominant), bio, VoiceName(a), name(S::bVoiceArchetype ? VoiceArchetype(a) : -1),
+				role.companion ? "Companion" : (role.bard ? "bard" : Tr("none")), name(SPIDArchetype(a)), has(g_kStoic), has(g_kVocal), has(g_kShy), has(g_kDominant), bio, VoiceName(a), name(S::bVoiceArchetype ? VoiceArchetype(a) : -1),
 				avo->GetActorValue(RE::ActorValue::kAggression), avo->GetActorValue(RE::ActorValue::kConfidence), name(VanillaAIPersonality(a)),
 				static_cast<float>(h % 1000u) / 1000.0f, S::fNewPersonalityShare, roll >= 0 ? PersonalityName(roll) : "not rolled", PersonalityName(FallbackPersonality(a)));
 		}
@@ -1536,33 +1536,33 @@ namespace Face::Engine
 			if (source) *source = s;
 		};
 		if (!a) {
-			src("Unavailable");
+			src(Tr("Unavailable"));
 			return 0;
 		}
 		// Left alone (Exclusions): no personality at all, so nothing that follows from one (a rate, a limit, a hold on their climax, growth) is theirs.
 		if (Exclusions::IsExcluded(a)) {
-			src("Left alone");
+			src(Tr("Left alone"));
 			return 0;
 		}
 		std::scoped_lock l(Settings::lock);
 		// Obsessed with someone who is here: crazed, for this scene, about them (Experience). Their own personality is untouched.
 		if (!a->IsPlayerRef() && Experience::IsObsessedNow(a->GetFormID())) {
-			src("Obsessed");
+			src(Tr("Obsessed"));
 			return Pers::kCrazed;
 		}
 		if (const int chosen = EditionPersonality(S::iPlayerPersonality); a->IsPlayerRef() && PersonalityAvailable(chosen)) {
-			src("Player set");
+			src(Tr("Player set"));
 			return chosen;
 		}
 		if (const int stored = StoredPersonality(a); stored >= 0) {
-			src((stored & kPinnedFlag) ? "Pinned" : (a->IsPlayerRef() ? "Player set" : "Player set (NPC)"));
+			src((stored & kPinnedFlag) ? Tr("Pinned") : (a->IsPlayerRef() ? Tr("Player set") : Tr("Player set (NPC)")));
 			int arch = EditionPersonality(stored & 0xFF);  // a save from the full edition can hold a submissive, which the lite edition plays as a timid
 			if (!PersonalityAvailable(arch)) arch = 0;
 			if (stored & kPinnedFlag) {  // an automatic one (one the player set by hand is left alone): a bard or a Companion keeps to their role
 				std::string roleWhy;
 				const int adjusted = ApplyRole(a, arch, roleWhy);
 				if (adjusted != arch) {
-					src("Pinned, but " + roleWhy);
+					src(Tr("Pinned, but ") + roleWhy);
 					return adjusted;
 				}
 			}
@@ -1572,7 +1572,7 @@ namespace Face::Engine
 		int arch = ResolvePersonality(a, why);
 		std::string roleWhy;
 		if (const int adjusted = ApplyRole(a, arch, roleWhy); adjusted != arch) {
-			why += ", but " + roleWhy;
+			why += Tr(", but ") + roleWhy;
 			arch = adjusted;
 		}
 		PinPersonality(a, arch, why);
@@ -1597,11 +1597,11 @@ namespace Face::Engine
 	const char* ReactionName(Reaction r)
 	{
 		switch (r) {
-		case Reaction::kFear: return "fear";
-		case Reaction::kPanic: return "panic";
-		case Reaction::kNumb: return "numb";
-		case Reaction::kDefiance: return "defiance";
-		default: return "sad-to-fear";
+		case Reaction::kFear: return Tr("fear");
+		case Reaction::kPanic: return Tr("panic");
+		case Reaction::kNumb: return Tr("numb");
+		case Reaction::kDefiance: return Tr("defiance");
+		default: return Tr("sad-to-fear");
 		}
 	}
 
@@ -1613,17 +1613,17 @@ namespace Face::Engine
 	const char* PersonalityName(int arch)
 	{
 		switch (arch) {
-		case 1: return "Stoic";
-		case 2: return "Vocal";
-		case 3: return "Shy";
-		case 4: return "Dominant";
-		case Pers::kTimid: return "Timid";
+		case 1: return Tr("Stoic");
+		case 2: return Tr("Vocal");
+		case 3: return Tr("Shy");
+		case 4: return Tr("Dominant");
+		case Pers::kTimid: return Tr("Timid");
 #if !OSIS_LITE
-		case Pers::kSubmissive: return "Submissive";
+		case Pers::kSubmissive: return Tr("Submissive");
 #endif
-		case Pers::kWild: return "Wild";
-		case Pers::kCrazed: return "Crazed";
-		default: return "Balanced";
+		case Pers::kWild: return Tr("Wild");
+		case Pers::kCrazed: return Tr("Crazed");
+		default: return Tr("Balanced");
 		}
 	}
 

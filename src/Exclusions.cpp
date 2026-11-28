@@ -153,7 +153,7 @@ namespace Exclusions
 		Verdict Evaluate(RE::Actor* a, bool a_unique, bool a_mod)  // g_lock held
 		{
 			for (const auto& e : g_entries) {
-				if (Matches(e, a)) return { true, e.isId ? "it is on your list" : "it is on your list, by name" };
+				if (Matches(e, a)) return { true, e.isId ? Tr("it is on your list") : Tr("it is on your list, by name") };
 			}
 			if (a_unique || a_mod) {
 				auto* base = a->GetActorBase();
@@ -161,12 +161,12 @@ namespace Exclusions
 				if (vt) {
 					if (a_unique) {
 						const char* id = vt->GetFormEditorID();
-						if (id && *id && ContainsNoCase(id, "unique")) return { true, std::format("its voice type is {}, a unique voice", id) };
+						if (id && *id && ContainsNoCase(id, "unique")) return { true, I18n::Fmt(Tr("its voice type is {}, a unique voice"), id) };
 					}
 					if (a_mod) {
 						if (auto* file = vt->GetFile(0); file && !Official(file->GetFilename())) {
 							const char* id = vt->GetFormEditorID();
-							return { true, std::format("its voice type{}{} comes from {}", id && *id ? " " : "", id && *id ? id : "", file->GetFilename()) };
+							return { true, I18n::Fmt(Tr("its voice type{}{} comes from {}"), id && *id ? " " : "", id && *id ? id : "", file->GetFilename()) };
 						}
 					}
 				}
@@ -212,10 +212,11 @@ namespace Exclusions
 				g_lines.push_back(line);
 			}
 		} else {
-			for (std::size_t from = 0; from < std::char_traits<char>::length(kHeader);) {
-				const auto nl = std::string_view(kHeader).find('\n', from);
-				g_lines.emplace_back(std::string_view(kHeader).substr(from, nl - from));
-				from = nl + 1;
+			const std::string headerText = Tr(kHeader);  // translated: the starter file follows the active language
+			for (std::size_t from = 0; from < headerText.size();) {
+				const auto nl = headerText.find('\n', from);
+				g_lines.emplace_back(headerText.substr(from, nl == std::string::npos ? headerText.size() : nl - from));
+				from = (nl == std::string::npos) ? headerText.size() : nl + 1;
 			}
 			WriteFile();
 		}
@@ -321,6 +322,6 @@ namespace Exclusions
 		std::scoped_lock l(g_lock);
 		std::size_t missing = 0;
 		for (const auto& e : g_entries) missing += (e.isId && !e.id) ? 1 : 0;
-		return std::format("{} on the list{}", g_entries.size(), missing ? std::format(" ({} not found in your load order)", missing) : std::string());
+		return I18n::Fmt(Tr("{} on the list{}"), g_entries.size(), missing ? I18n::Fmt(Tr(" ({} not found in your load order)"), missing) : std::string());
 	}
 }
