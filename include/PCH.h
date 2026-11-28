@@ -44,6 +44,9 @@
 
 #include <SimpleIni.h>
 #include <nlohmann/json.hpp>
+
+#include "I18n.h"
+using I18n::Tr;
 using json = nlohmann::json;
 
 namespace logger = SKSE::log;

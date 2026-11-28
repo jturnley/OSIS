@@ -24,7 +24,8 @@ namespace Settings
 		inline bool bAnimationHooks = true;   // per-frame face/toe writes after animation (read at startup)
 		inline bool bDebug = false;           // the debug trace, OSIS-Debug.log (Debug.h): everything the plugin does or decides
 		inline float fDebugSnapshotSeconds = 1.0f;  // how often the trace says where every actor stands
-		inline int iSettingsRevision = 2;     // an INI without it was written by an older version: revision 1 resets the player's personality to Balanced, once; revision 2 turns the passive personalities' moans down
+		inline int iSettingsRevision = 2;    // an INI without it was written by an older version: revision 1 resets the player's personality to Balanced, once; revision 2 turns the passive personalities' moans down
+		inline std::string sLanguage = "zh-CN";  // the interface language (I18n): "en", "zh-CN", ... - switched on the General page
 		inline std::atomic_bool bResetPlayerPin = false;  // set when this run did that: the cosave's automatic personality for the player is dropped on load
 	}
 

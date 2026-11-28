@@ -51,6 +51,7 @@ namespace Settings
 				{ "General", "bPulseBus", &General::bPulseBus },
 				{ "General", "bAnimationHooks", &General::bAnimationHooks },
 				{ "General", "bDebug", &General::bDebug },
+				{ "General", "sLanguage", &General::sLanguage },
 				{ "General", "fDebugSnapshotSeconds", &General::fDebugSnapshotSeconds },
 				{ "General", "iSettingsRevision", &General::iSettingsRevision },
 
@@ -576,6 +577,7 @@ namespace Settings
 				}
 			}
 			Sanitize();
+			I18n::SetLanguage(General::sLanguage);
 		}
 		if (migratedRevision) {
 			General::bResetPlayerPin = true;
