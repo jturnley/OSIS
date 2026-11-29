@@ -5,6 +5,9 @@
 
 #include "Settings.h"
 
+#include <fstream>
+#include <iterator>
+
 #include "Debug.h"
 
 namespace Settings
@@ -737,6 +740,17 @@ namespace Settings
 			if (ini.SaveFile(kIniPath) < 0) {
 				logger::error("Failed to write {}", kIniPath);
 				return false;
+			}
+			// MO2's virtual filesystem can shadow writes: the profile API reports success while
+			// the file on disk never changes, and the settings silently revert on restart. Verify
+			// the write with plain file I/O and fail loudly if it did not land.
+			{
+				std::ifstream check(kIniPath, std::ios::binary);
+				const std::string written((std::istreambuf_iterator<char>(check)), std::istreambuf_iterator<char>());
+				if (written.find("[General]") == std::string::npos) {
+					logger::error("The write to {} could not be verified by reading it back ({} bytes on disk) - under MO2 the write may be going to a shadow copy, and the settings will not survive a restart.", kIniPath, written.size());
+					return false;
+				}
 			}
 			LogChanges();
 			return true;

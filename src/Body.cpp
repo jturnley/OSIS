@@ -130,7 +130,7 @@ namespace Body
 			st.reported = false;
 			logger::info("Body: curl {:08X} {} at {:.0f}% for {:.1f} s", a->GetFormID(), a->GetDisplayFullName(), st.magnitude * 100.0f, hold);
 			g_count = g_states.size();
-			g_status = I18n::Fmt(Tr("{}: curl {:.0f}%"), a->GetDisplayFullName(), st.magnitude * 100.0f);
+			g_status = I18n::FmtTr("{}: curl {:.0f}%", a->GetDisplayFullName(), st.magnitude * 100.0f);
 		}
 
 		bool Animatable(RE::Actor* a)
@@ -492,7 +492,7 @@ namespace Body
 	std::string Status()
 	{
 		std::scoped_lock l(g_lock);
-		return I18n::Fmt(Tr("{} ({} actor(s) curling)"), g_status, g_states.size());
+		return I18n::FmtTr("{} ({} actor(s) curling)", g_status, g_states.size());
 	}
 
 	void Update(RE::Actor* a, float)

@@ -38,6 +38,10 @@ namespace
 
 	// Widgets mark the page dirty; one Save button writes the files.
 	bool g_dirty = false;
+	bool g_saveFailed = false;  // the last Save could not be written back and verified
+	std::vector<std::string> s_languageNames;    // per-frame scratch for the language combo
+	std::vector<std::string> s_languageCodes;
+	std::vector<const char*> s_languageItems;
 	char g_newName[96] = {};
 	char g_newRace[64] = {};
 
@@ -169,21 +173,26 @@ namespace
 	void SaveBar()
 	{
 		ig::Separator();
+		if (g_saveFailed) {
+			ig::TextColored(kBad, "%s", Tr("Save FAILED - the settings file could not be written or verified (see OSIS.log). Under MO2 the write may be going to a shadow copy, in which case the choice will not survive a restart."));
+		}
 		if (g_dirty) {
-			ig::TextColored(kWarn, Tr("Unsaved changes"));
+			ig::TextColored(kWarn, "%s", Tr("Unsaved changes"));
 			ig::SameLine();
 		}
 		if (ig::Button(Tr("Save"))) {
-			if (Settings::Save()) g_dirty = false;
+			g_saveFailed = !Settings::Save();
+			if (!g_saveFailed) g_dirty = false;
 		}
 		ig::SameLine();
 		if (ig::Button(Tr("Reload from disk"))) {
 			Settings::Load();
 			Arousal::RequestClearAll();
+			g_saveFailed = false;
 			g_dirty = false;
 		}
 		ig::SameLine();
-		ig::TextDisabled(Tr("Changes apply immediately; Save makes them persist."));
+		ig::TextDisabled("%s", Tr("Changes apply immediately; Save makes them persist."));
 	}
 
 	// Auto, then every personality by id (kPersonalityIds). Submissive is in the full edition only.
@@ -235,7 +244,7 @@ namespace
 		ig::SeparatorText(Tr("Requirements"));
 		if (BeginRows("requirements")) {
 			Row("OStim Standalone", Face::Engine::OStimPresent());
-			Row(Tr("OStim scene files"), OStimData::SceneCount() > 0, I18n::Fmt(Tr("{} indexed"), OStimData::SceneCount()).c_str(), Tr("none found"));
+			Row(Tr("OStim scene files"), OStimData::SceneCount() > 0, I18n::FmtTr("{} indexed", OStimData::SceneCount()).c_str(), Tr("none found"));
 			Row("OSL Aroused", Arousal::HasOSL());
 			Row("SLO Aroused NG", Arousal::HasSLO());
 			Row(Tr("OBlush (face blush yields to it)"), Face::Engine::OBlushPresent());
@@ -324,20 +333,28 @@ namespace
 			std::scoped_lock l(Settings::lock);
 			using namespace Settings::General;
 			ig::SeparatorText("OStim Standalone Immersive Sex");
-			// Language names are shown as-is in every language so the control stays findable.
+			// Languages are discovered from Data/SKSE/Plugins/OSIS/lang/*.json (dropping a file in
+			// adds one, no code change) and each shows in its own words via its "$name" entry.
 			{
-				static constexpr const char* kLanguageCodes[] = { "en", "zh-CN" };
-				static constexpr const char* kLanguageNames[] = { "English", "简体中文" };
+				const auto langs = I18n::AvailableLanguages();
+				s_languageNames.clear();
+				s_languageNames.push_back(Tr("Auto (follow the game's language)"));
+				s_languageCodes.clear();
+				s_languageCodes.push_back("auto");
 				int lang = 0;
-				for (int i = 0; i < 2; ++i) {
-					if (sLanguage == kLanguageCodes[i]) lang = i;
+				for (std::size_t i = 0; i < langs.size(); ++i) {
+					s_languageNames.push_back(langs[i].name);
+					s_languageCodes.push_back(langs[i].code);
+					if (sLanguage == langs[i].code) lang = static_cast<int>(i) + 1;
 				}
-				if (ig::Combo("Language / 语言", &lang, kLanguageNames, 2)) {
-					sLanguage = kLanguageCodes[lang];
-					I18n::SetLanguage(kLanguageCodes[lang]);
+				s_languageItems.clear();
+				for (const auto& n : s_languageNames) s_languageItems.push_back(n.c_str());
+				if (ig::Combo("Language / 语言", &lang, s_languageItems.data(), static_cast<int>(s_languageItems.size()))) {
+					sLanguage = s_languageCodes[static_cast<std::size_t>(lang)];
+					I18n::SetLanguage(sLanguage);
 					g_dirty = true;
 				}
-				ig::SetItemTooltip("%s", Tr("Switches the interface language. Dictionaries load from Data/SKSE/Plugins/OSIS/lang/<code>.json; untranslated text stays English. Switching applies immediately."));
+				ig::SetItemTooltip("%s", Tr("Switches the interface language. Auto follows the game's language. Dictionaries load from Data/SKSE/Plugins/OSIS/lang/<code>.json - drop a new file in to add a language; untranslated text stays English. Switching applies immediately."));
 			}
 			bool was = bEnabled;
 			Check(Tr("Enabled"), bEnabled, Tr("Master switch. Turning it off ends OSED's control of every scene immediately."));
@@ -439,7 +456,7 @@ namespace
 				ig::TextDisabled(Tr("Aim at an NPC (or select one in the console, or start a scene) to leave them alone or to take them off the list."));
 			}
 			const auto entries = Exclusions::List();
-			if (!entries.empty() && ig::CollapsingHeader(Tr("The list"))) {
+			if (!entries.empty() && ig::CollapsingHeader((std::string(Tr("The list")) + "###osis.general.exclusions").c_str())) {
 				int removeAt = -1;
 				for (size_t i = 0; i < entries.size(); ++i) {
 					ig::PushID(static_cast<int>(i) + 3000);
@@ -641,7 +658,7 @@ namespace
 			std::scoped_lock l(Settings::lock);
 			using namespace Settings::Face;
 			ig::TextWrapped(Tr("The Director's grammar layers. Defaults match the OSED 2.0 recommended preset."));
-			if (ig::CollapsingHeader(Tr("Emotion"), ig::ImGuiTreeNodeFlags_DefaultOpen)) {
+			if (ig::CollapsingHeader((std::string(Tr("Emotion")) + "###osis.director.emotion").c_str(), ig::ImGuiTreeNodeFlags_DefaultOpen)) {
 				Check(Tr("Rich emotions (tender / lust / playful / surrender / detached)"), bRichEmotions,
 					Tr("Pleasure takes a colour of its own, chosen from personality, role and partner, and actors react to each "
 					"other's climax. Off: pleasure is one face."));
@@ -663,7 +680,7 @@ namespace
 					"done to) that actor's eyes are shut and their face slack: brows and gaze at rest, the mouth a little parted, whatever the excitement. "
 					"Director and Enhanced modes."));
 			}
-			if (ig::CollapsingHeader(Tr("Timing"), ig::ImGuiTreeNodeFlags_DefaultOpen)) {
+			if (ig::CollapsingHeader((std::string(Tr("Timing")) + "###osis.director.timing").c_str(), ig::ImGuiTreeNodeFlags_DefaultOpen)) {
 				Check(Tr("Pace boost (stage changes + speed raise intensity)"), bPaceBoost,
 					Tr("Changing scene and raising the animation speed push the face harder for a while."));
 				Check(Tr("Speed sync"), bSpeedSync, Tr("The animation speed shows in the face: a fast scene reads faster."));
@@ -679,7 +696,7 @@ namespace
 					Tr("With three or more actors their beats are spread apart, so the group does not change face in unison."));
 			}
 #if !OSIS_LITE
-			if (ig::CollapsingHeader(Tr("Consent"))) {
+			if (ig::CollapsingHeader((std::string(Tr("Consent")) + "###osis.director.consent").c_str())) {
 				Check(Tr("Aggressor grammar (forced/rape/aggressive tags mean non-consent)"), bAggressorGrammar);
 				Tip(Tr("Scenes tagged forced, rape or aggressive (OStim's non-consent marker) are non-consensual. The victim reacts "
 				    "by personality (dominant: defiant anger, shy: fear, vocal: panic, stoic: numb endurance, balanced: sadness "
@@ -722,7 +739,7 @@ namespace
 				SliderF(Tr("Aggressor excitement rate"), fAggressorExcitementMult, 0.05f, 3.0f, "%.2fx", Tr("1.5x: the other actor climaxes sooner."));
 			}
 #endif
-			if (ig::CollapsingHeader(Tr("Head and gaze"))) {
+			if (ig::CollapsingHeader((std::string(Tr("Head and gaze")) + "###osis.director.head").c_str())) {
 				Check(Tr("Gaze at partner"), bGaze, Tr("Actors look at their partner rather than straight ahead."));
 #if !OSIS_LITE
 				Check(Tr("Only hold gaze when consensual"), bGazeConsentOnly, Tr("A victim does not hold their aggressor's eyes."));
@@ -735,7 +752,7 @@ namespace
 					Tr("Reads each actor's role and actions from OStim's own scene files. Off: roles are guessed from the scene "
 					"tags, and act-type awareness stops working."));
 			}
-			if (ig::CollapsingHeader(Tr("Pre-animation (normal state)"))) {
+			if (ig::CollapsingHeader((std::string(Tr("Pre-animation (normal state)")) + "###osis.director.prenormal").c_str())) {
 				Check(Tr("Normal state layer"), bNormalState,
 					Tr("Faces before the animation starts, while OStim is still setting the scene up."));
 				SliderF(Tr("Intensity"), fNormalIntensity, 0.0f, 1.0f, "%.2f", Tr("Size of those pre-animation expressions."));
@@ -991,7 +1008,7 @@ namespace
 			"so it is the same in every scene and after every load - the SPID roll is not. What you set below always wins."));
 		if (ig::Button(Tr("Work every personality out again"))) OnGame([]() {
 			const auto n = Face::Engine::ForgetPinnedPersonalities();
-			Papyrus::Notify(I18n::Fmt(Tr("OSIS: forgot {} automatic personalit{}; they are settled again at the next scene"), n, n == 1 ? "y" : "ies"));
+			Papyrus::Notify(I18n::FmtTr("OSIS: forgot {} automatic personalit{}; they are settled again at the next scene", n, n == 1 ? "y" : "ies"));
 		});
 		if (ig::IsItemHovered()) ig::SetTooltip(Tr("Use after changing the SPID file or the sources above. Personalities you set yourself are kept."));
 		ig::SeparatorText(Tr("Crosshair NPC"));
@@ -1005,7 +1022,7 @@ namespace
 			Face::Engine::SetNpcPersonality(a, kPersonalityIds[p]);
 			std::string src;
 			const int arch = Face::Engine::Archetype(a, &src);
-			Papyrus::Notify(I18n::Fmt(Tr("{}: {} ({})"), a->GetDisplayFullName(), Tr(Face::Engine::PersonalityName(arch)), src));
+			Papyrus::Notify(I18n::FmtTr("{}: {} ({})", a->GetDisplayFullName(), Tr(Face::Engine::PersonalityName(arch)), src));
 		});
 		ig::SameLine();
 		if (ig::Button(Tr("Show"))) OnGame([]() {
@@ -1013,7 +1030,7 @@ namespace
 			if (!a) return Papyrus::Notify(Tr("OSIS: aim at an NPC, select one in the console, or start a scene"));
 			std::string src;
 			const int arch = Face::Engine::Archetype(a, &src);
-			Papyrus::Notify(I18n::Fmt(Tr("{}: {} ({})"), a->GetDisplayFullName(), Tr(Face::Engine::PersonalityName(arch)), src));
+			Papyrus::Notify(I18n::FmtTr("{}: {} ({})", a->GetDisplayFullName(), Tr(Face::Engine::PersonalityName(arch)), src));
 		});
 		SaveBar();
 	}

@@ -7,6 +7,7 @@
 
 #include "PCH.h"
 
+#include <chrono>
 #include <filesystem>
 #include <fstream>
 #include <memory>
@@ -22,6 +23,8 @@ namespace
 		std::size_t operator()(std::string_view a_text) const { return std::hash<std::string_view>{}(a_text); }
 	};
 	using Dictionary = std::unordered_map<std::string, std::string, StringHash, std::equal_to<>>;
+
+	constexpr auto kLangDir = "Data/SKSE/Plugins/OSIS/lang";
 
 	// Everything lives behind lazy function-local statics: this plugin must not run any dynamic
 	// initializers at DLL_PROCESS_ATTACH (a namespace-scope std::atomic<std::shared_ptr<>> here
@@ -44,12 +47,12 @@ namespace
 		static std::mutex lock;
 		return lock;
 	}
-}
 
-namespace
-{
-	// Parse one dictionary file into a_target. Missing files are fine (they just contribute
-	// nothing); a malformed file is logged and skipped. Returns the number of entries merged.
+	// Keys starting with '$' are metadata ("$name"), never display text.
+	bool IsMetadata(std::string_view a_key) { return !a_key.empty() && a_key[0] == '$'; }
+
+	// Parse one dictionary file into a_target. Missing files contribute nothing; a malformed
+	// file is logged and skipped. Returns the number of display entries merged.
 	std::size_t LoadJsonInto(const std::filesystem::path& a_file, Dictionary& a_target)
 	{
 		std::error_code ec;
@@ -65,7 +68,7 @@ namespace
 			const auto json = nlohmann::json::parse(in, nullptr, true, true);
 			if (json.is_object()) {
 				for (const auto& [key, value] : json.items()) {
-					if (value.is_string()) {
+					if (value.is_string() && !IsMetadata(key)) {
 						a_target[key] = value.get<std::string>();
 						++count;
 					}
@@ -78,23 +81,104 @@ namespace
 		}
 		return count;
 	}
+
+	std::string_view SelfName(const nlohmann::json& a_json)
+	{
+		if (a_json.is_object()) {
+			const auto it = a_json.find("$name");
+			if (it != a_json.end() && it->is_string()) return it->get<std::string>();
+		}
+		return {};
+	}
+
+	// The Skyrim.ini language (RE::GetINISetting("sLanguage:General")) mapped to our codes.
+	std::string GameLanguage()
+	{
+		const RE::Setting* setting = nullptr;
+		try {
+			setting = RE::GetINISetting("sLanguage:General");
+		} catch (...) {
+			return "en";
+		}
+		if (!setting) return "en";
+		std::string value{ setting->GetString() };
+		for (auto& c : value) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+		if (value == "CHINESE") return "zh-CN";
+		if (value == "TAIWANESE") return "zh-TW";
+		if (value == "JAPANESE") return "ja";
+		if (value == "KOREAN") return "ko";
+		if (value == "FRENCH") return "fr";
+		if (value == "GERMAN") return "de";
+		if (value == "ITALIAN") return "it";
+		if (value == "SPANISH") return "es";
+		if (value == "RUSSIAN") return "ru";
+		if (value == "POLISH") return "pl";
+		return "en";
+	}
 }
 
 namespace I18n
 {
+	std::vector<LanguageInfo> AvailableLanguages()
+	{
+		static std::mutex cacheLock;
+		static std::vector<LanguageInfo> cache;
+		static std::chrono::steady_clock::time_point cachedAt{};
+		const auto now = std::chrono::steady_clock::now();
+		{
+			std::scoped_lock l(cacheLock);
+			if (!cache.empty() && now - cachedAt < std::chrono::seconds(2)) return cache;
+		}
+
+		std::vector<LanguageInfo> found;
+		std::error_code ec;
+		for (const auto& entry : std::filesystem::directory_iterator(kLangDir, ec)) {
+			if (!entry.is_regular_file()) continue;
+			auto path = entry.path();
+			if (path.extension() != ".json") continue;
+			const auto code = path.stem().string();
+			std::ifstream in(path, std::ios::binary);
+			if (!in) continue;
+			std::string name(code);
+			try {
+				const auto json = nlohmann::json::parse(in, nullptr, true, true);
+				if (const auto self = SelfName(json); !self.empty()) name = self;
+			} catch (const std::exception&) {
+				continue;  // a file that does not parse is not offered as a language
+			}
+			found.push_back({ code, name });
+		}
+		std::ranges::sort(found, {}, &LanguageInfo::code);
+
+		std::scoped_lock l(cacheLock);
+		cache = std::move(found);
+		cachedAt = now;
+		return cache;
+	}
+
 	void SetLanguage(std::string_view a_code)
 	{
-		// Two layers: en.json is the base (the English display text, so it can be corrected or
-		// updated without a rebuild), and the selected language's file overlays it. Whatever a
-		// dictionary does not cover falls back to the source key, which is the English text the
-		// code was built with - so a fresh upstream string simply shows up in English until it is
-		// translated.
+		// Resolve the code: "auto" asks the game's own language and matches what is installed.
+		std::string code{ a_code.empty() ? "auto" : a_code };
+		if (code == "auto") {
+			const auto game = GameLanguage();
+			code = "en";
+			for (const auto& lang : AvailableLanguages()) {
+				if (lang.code == game) {
+					code = game;
+					break;
+				}
+			}
+			logger::info("I18n: auto resolves to '{}' (game language {})", code, game);
+		}
+
+		// Two layers: en.json is the base (the English display text), the selected file overlays
+		// it. Whatever no dictionary covers falls back to the source key - the English text the
+		// code was built with - so fresh upstream strings show up in English until translated.
 		auto merged = std::make_shared<Dictionary>();
-		std::string code{ a_code.empty() ? "en" : a_code };
-		const std::filesystem::path dir = "Data/SKSE/Plugins/OSIS/lang";
-		const auto base = LoadJsonInto(dir / "en.json", *merged);
+		const auto base = LoadJsonInto(std::filesystem::path(kLangDir) / "en.json", *merged);
 		std::size_t overlay = 0;
-		if (code != "en") overlay = LoadJsonInto(dir / (code + ".json"), *merged);
+		if (code != "en") overlay = LoadJsonInto(std::filesystem::path(kLangDir) / (code + ".json"), *merged);
 		logger::info("I18n: language '{}' with {} overlay entr{} on {} base entr{} ({})", code, overlay,
 			overlay == 1 ? "y" : "ies", base, base == 1 ? "y" : "ies", merged->size());
 

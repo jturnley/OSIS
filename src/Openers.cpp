@@ -133,7 +133,7 @@ namespace Openers
 				break;
 			}
 			if (path.empty()) {
-				const std::string why = I18n::Fmt(Tr("no clip for voice type {} ({} tried), personality {}; {} voice type folder(s) in {}"), chain.empty() ? "?" : chain.front(), chain.size(), person, g_voices.size(), kRoot);
+				const std::string why = I18n::FmtTr("no clip for voice type {} ({} tried), personality {}; {} voice type folder(s) in {}", chain.empty() ? "?" : chain.front(), chain.size(), person, g_voices.size(), kRoot);
 				if (g_reportedMissing.insert(chain.empty() ? person : chain.front() + "/" + person).second) Debug::Log(Debug::Cat::Pers, "{}: virgin opener: {}", Debug::Label(a_actor), why);
 				return why + (g_voices.empty() ? Tr(" (the OSIS Virgin Openers voice pack is not installed or not enabled)") : "");
 			}
@@ -142,7 +142,7 @@ namespace Openers
 		++g_said;
 		{
 			std::scoped_lock l(g_lock);
-			g_lastSaid = I18n::Fmt(Tr("{} says {}"), a_actor->GetDisplayFullName(), path);
+			g_lastSaid = I18n::FmtTr("{} says {}", a_actor->GetDisplayFullName(), path);
 		}
 		Debug::Log(Debug::Cat::Pers, "{}: virgin opener ({}, {}): {}", Debug::Label(a_actor), voiceFolder, person, path);
 		return std::format("{} ({}, {}): {}", a_actor->GetDisplayFullName(), voiceFolder, person, path);
@@ -154,6 +154,6 @@ namespace Openers
 		Scan();
 		std::size_t clips = 0;
 		for (const auto& [k, v] : g_pools) clips += v.size();
-		return I18n::Fmt(Tr("Virgin openers: {} clip(s) for {} voice type(s); {} said this session; last: {}"), clips, g_voices.size(), g_said.load(), g_lastSaid);
+		return I18n::FmtTr("Virgin openers: {} clip(s) for {} voice type(s); {} said this session; last: {}", clips, g_voices.size(), g_said.load(), g_lastSaid);
 	}
 }

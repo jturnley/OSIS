@@ -151,7 +151,7 @@ namespace SceneLock
 			Remember(k, a_id);
 			if (a_warp) Papyrus::WarpTo(k.tid, a_id, k.player);
 			else Papyrus::NavigateTo(k.tid, a_id);
-			g_last = I18n::Fmt(Tr("thread {}: {} {} -> {}{}"), k.tid, a_why, k.scene, a_id, a_warp ? Tr(" (warp)") : "");
+			g_last = I18n::FmtTr("thread {}: {} {} -> {}{}", k.tid, a_why, k.scene, a_id, a_warp ? Tr(" (warp)") : "");
 			logger::info("Scene lock: {}", g_last);
 		}
 
@@ -160,7 +160,7 @@ namespace SceneLock
 			k.unavailable = true;
 			if (k.ownAuto) Papyrus::StartAutoMode(k.tid);  // OStim's own auto mode is better than none
 			k.ownAuto = false;
-			g_last = I18n::Fmt(Tr("thread {}: {}; left to OStim"), k.tid, a_why);
+			g_last = I18n::FmtTr("thread {}: {}; left to OStim", k.tid, a_why);
 			logger::warn("Scene lock: {}", g_last);
 		}
 
@@ -249,7 +249,7 @@ namespace SceneLock
 			if (k.locked) return;
 			k.locked = true;
 			k.nextAutoCheck = 0.0f;
-			g_last = I18n::Fmt(Tr("thread {}: {}; scenes limited to non-consensual ones"), k.tid, a_why);
+			g_last = I18n::FmtTr("thread {}: {}; scenes limited to non-consensual ones", k.tid, a_why);
 			logger::info("Scene lock: {}", g_last);
 			Check(k, now);
 		}
@@ -266,14 +266,14 @@ namespace SceneLock
 			if (k->ownAuto && k->player && now - k->stoppedAt > kStopGrace) {
 				// Auto mode looked on to the player and they pressed OStim's auto-mode key: hand it back.
 				k->ownAuto = false;
-				g_last = I18n::Fmt(Tr("thread {}: auto mode off (player)"), a_tid);
+				g_last = I18n::FmtTr("thread {}: auto mode off (player)", a_tid);
 				return;
 			}
 			k->stoppedAt = now;
 			if (!k->ownAuto) {
 				k->ownAuto = true;
 				k->nextAuto = now + a_interval * RandF(0.6f, 1.4f);
-				g_last = I18n::Fmt(Tr("thread {}: auto mode taken over (non-consensual scenes only)"), a_tid);
+				g_last = I18n::FmtTr("thread {}: auto mode taken over (non-consensual scenes only)", a_tid);
 				logger::info("Scene lock: {}", g_last);
 			}
 		}
@@ -454,8 +454,8 @@ namespace SceneLock
 			redirects += k.redirects;
 			steps += k.steps;
 		}
-		return I18n::Fmt(Tr("{} non-consensual thread(s) held to non-consensual scenes ({} on our auto mode; {} auto step(s), {} redirect(s)); "
-		                   "scene menu trimmed {} time(s)\nLast: {}"),
+		return I18n::FmtTr("{} non-consensual thread(s) held to non-consensual scenes ({} on our auto mode; {} auto step(s), {} redirect(s)); "
+		                   "scene menu trimmed {} time(s)\nLast: {}",
 			locked, driven, steps, redirects, g_menuTrims.load(), g_last);
 	}
 }

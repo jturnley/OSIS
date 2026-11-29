@@ -1,0 +1,58 @@
+OSIS 界面翻译指南 / OSIS translation guide
+=============================================
+
+放置位置 / Where files live
+  Data/SKSE/Plugins/OSIS/lang/<语言代码>.json
+  例如 / e.g. zh-CN.json, zh-TW.json, ru.json
+  放入新文件后,语言会自动出现在菜单 OSIS > 通用 > Language 下拉框里——
+  Dropping a new file in adds the language to the OSIS > General > Language picker,
+  no code change needed.
+
+文件格式 / File format
+  JSON 对象:键 = 英文原文(不要改键),值 = 译文。
+  JSON object: key = the English source text (never change keys), value = your translation.
+  允许 // 注释;必须 UTF-8(无 BOM 亦可)。
+  // comments are allowed; the file must be UTF-8 (BOM optional).
+  首条 "$name" 是该语言在菜单里的显示名,用该语言自己的文字书写。
+  The "$name" entry is how the language names itself in the picker - write it in its
+  own language.
+
+占位符 / Placeholders
+  模板里的 {}、{:.2f}、%s、%d 等占位符必须原样保留(个数与类型都不能少),
+  否则该句自动回退英文并在 OSIS.log 记录一次。
+  Keep every {} / {:.2f} / %s / %d placeholder exactly as-is (same count and kind);
+  a sentence that loses one falls back to English and is logged once in OSIS.log.
+
+未被翻译的文本 / Untranslated text
+  缺失的键自动显示英文,所以词典可以渐进补全,不会出现空白或乱码。
+  Missing keys simply show English, so a dictionary can be completed gradually -
+  there is never blank or garbled text.
+
+字体 / Fonts
+  CJK 字形由 SKSE Menu Framework 提供:
+  - Framework 2:SKSEMenuFramework.ini [Fonts] EnableChinese=true(默认开)+
+    Data/SKSE/Plugins/Fonts/CN.ttf(或其他覆盖 CJK 的字体)。
+  - Framework 3:同节 EnableChinese=true(默认关,需手动开)+ PrimaryFont 指向
+    一个 CJK 字体文件。缺字体时中文会显示为方块或 ?。
+  CJK glyphs come from the menu framework:
+  - Framework 2: EnableChinese=true (on by default) + a CJK font (default CN.ttf)
+    in Data/SKSE/Plugins/Fonts/.
+  - Framework 3: EnableChinese=true (OFF by default - turn it on) + PrimaryFont
+    pointing at a CJK font file. Without a font, CJK text shows as boxes or ?.
+
+不要翻译 / Do not translate
+  日志文本、文件路径、编辑器 ID、设置键名、模组与品牌名(CBBE / 3BA、OSL Aroused、
+  SLO Aroused NG、UBE、PPA、OStim 等)。
+  Log text, file paths, editor IDs, settings keys, and mod/brand names.
+
+同步检查 / Staying in sync
+  上游更新后,英文原文可能变化。维护者运行 tools/i18n_sync.py 会得到
+  MISSING(新增待译)与 ORPHANED(原文已改,旧译文失效)清单。
+  After an upstream update, the maintainer's tools/i18n_sync.py prints MISSING
+  (new text to translate) and ORPHANED (the English text changed) per language.
+
+菜单切换 / Switching in game
+  OSIS > 通用 > Language 即时生效;持久化到 OSIS.ini 的 [General] sLanguage
+  ("auto" = 跟随游戏语言)。
+  OSIS > General > Language applies immediately and persists to OSIS.ini
+  ([General] sLanguage; "auto" follows the game's language).

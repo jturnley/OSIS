@@ -503,7 +503,7 @@ namespace Voice
 
 			if (guards.empty() && allies.empty() && !witness) {
 				std::scoped_lock l(g_lock);
-				g_lastResponse = I18n::Fmt(Tr("{}: nobody in range"), victim->GetDisplayFullName());
+				g_lastResponse = I18n::FmtTr("{}: nobody in range", victim->GetDisplayFullName());
 				return;
 			}
 			for (const auto& r : guards) Papyrus::StartCombat(r.actor, aggressor.get());
@@ -518,7 +518,7 @@ namespace Voice
 			if (!guards.empty()) SpeakLater(guards.front().actor, kGuard, true, 0.0f);
 			if (witness) SpeakLater(witness, kWitness, false, 0.4f);
 			if (!allies.empty()) SpeakLater(allies.front().actor, kAlly, false, 0.8f);
-			const auto text = I18n::Fmt(Tr("{}: {} guard(s), {} all(y/ies){}{}"), victim->GetDisplayFullName(), guards.size(), allies.size(),
+			const auto text = I18n::FmtTr("{}: {} guard(s), {} all(y/ies){}{}", victim->GetDisplayFullName(), guards.size(), allies.size(),
 				witness ? Tr(", a witness") : "", bounty ? Tr(" (assault bounty)") : "");
 			logger::info("Victim voice: cry for help answered by {}", text);
 			std::scoped_lock l(g_lock);
@@ -739,7 +739,7 @@ namespace Voice
 			v.lastStem = line->stem;
 			v.busyUntil = now + line->seconds;
 			v.next = v.busyUntil + gap;
-			g_last = I18n::Fmt(Tr("{}: {} ({} {})"), v.name, Tr(kPoolNames[line->pool]), line->vt, line->stem);
+			g_last = I18n::FmtTr("{}: {} ({} {})", v.name, Tr(kPoolNames[line->pool]), line->vt, line->stem);
 			out.push_back({ Act::kSpeak, v.handle, std::move(*line), {} });
 		}
 
@@ -770,12 +770,12 @@ namespace Voice
 			const auto chain = Chain(a, a->IsGuard());
 			const auto line = Pick(chain, a_pool);
 			if (!line) {
-				Papyrus::Notify(I18n::Fmt(Tr("OSIS: no {} line for voice {}"), Tr(kPoolNames[a_pool]), chain.empty() ? "?" : chain.front()));
+				Papyrus::Notify(I18n::FmtTr("OSIS: no {} line for voice {}", Tr(kPoolNames[a_pool]), chain.empty() ? "?" : chain.front()));
 				return;
 			}
 			Speak(a, *line);
 			std::scoped_lock l(g_lock);
-			g_last = I18n::Fmt(Tr("test on {}: {} ({} {}, {:.1f} s)"), a->GetDisplayFullName(), Tr(kPoolNames[a_pool]), line->vt, line->stem, line->seconds);
+			g_last = I18n::FmtTr("test on {}: {} ({} {}, {:.1f} s)", a->GetDisplayFullName(), Tr(kPoolNames[a_pool]), line->vt, line->stem, line->seconds);
 		}
 	}
 
@@ -1037,11 +1037,11 @@ namespace Voice
 	std::string Status()
 	{
 		std::scoped_lock l(g_lock);
-		std::string out = I18n::Fmt(Tr("{}; {} victim(s); OStim moans muted: {} at start, {} late{}\nLast line: {}\nLast cry answered: {}"),
+		std::string out = I18n::FmtTr("{}; {} victim(s); OStim moans muted: {} at start, {} late{}\nLast line: {}\nLast cry answered: {}",
 			g_voiceFound ? Tr("vanilla voice lines found") : Tr("vanilla voice lines NOT found"), g_victims.size(), g_mutedAtStart.load(), g_mutedLate.load(),
 			g_hooked ? "" : Tr(" (start hook missing)"), g_last, g_lastResponse);
 		for (const auto& [id, v] : g_victims) {
-			out += I18n::Fmt(Tr("\n  {}: {} ({}), resolve {:.0f}%, voice {}"), v.name, Tr(kPhaseNames[static_cast<int>(v.phase)]), Face::Engine::ReactionName(v.reaction),
+			out += I18n::FmtTr("\n  {}: {} ({}), resolve {:.0f}%, voice {}", v.name, Tr(kPhaseNames[static_cast<int>(v.phase)]), Face::Engine::ReactionName(v.reaction),
 				v.resolve * 100.0f, v.chain.empty() ? "?" : v.chain.front());
 		}
 		return out;

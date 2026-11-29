@@ -215,7 +215,7 @@ namespace SceneLimits
 			for (const auto& [tag, roles] : g_userTag) {
 				if (!OStimData::HasAny(s.tags, { tag })) continue;
 				for (std::size_t i = 0; i < n && i < roles.size(); ++i) out.roles[i] = roles[i];
-				out.why = I18n::Fmt(Tr("your scene_roles_user.txt (tag {})"), tag);
+				out.why = I18n::FmtTr("your scene_roles_user.txt (tag {})", tag);
 				return out;
 			}
 			std::vector<int> active(n, 0), passive(n, 0);
@@ -250,7 +250,7 @@ namespace SceneLimits
 				const auto it = g_userScene.find(s->id);
 				if (it == g_userScene.end()) {
 					auto out = Classify(s->destination, a_hop + 1);
-					if (!out.why.empty()) out.why = I18n::Fmt(Tr("transition to {}: {}"), s->destination, out.why);
+					if (!out.why.empty()) out.why = I18n::FmtTr("transition to {}: {}", s->destination, out.why);
 					return out;
 				}
 			}
@@ -462,7 +462,7 @@ namespace SceneLimits
 			k.targetUntil = Scenes::Now() + kTargetTimeout;
 			Remember(k, a_id);
 			Papyrus::NavigateTo(k.tid, a_id);
-			g_last = I18n::Fmt(Tr("thread {}: {} {} -> {}"), k.tid, a_why, k.scene, a_id);
+			g_last = I18n::FmtTr("thread {}: {} {} -> {}", k.tid, a_why, k.scene, a_id);
 			logger::info("Scene limits: {}", g_last);
 			Debug::Log(Debug::Cat::Scene, "scene limits: {}", g_last);
 		}
@@ -474,7 +474,7 @@ namespace SceneLimits
 			k.wide = false;
 			if (k.ownAuto) Papyrus::StartAutoMode(k.tid);  // OStim's own auto mode is better than none
 			k.ownAuto = false;
-			g_last = I18n::Fmt(Tr("thread {}: {}; left to OStim"), k.tid, a_why);
+			g_last = I18n::FmtTr("thread {}: {}; left to OStim", k.tid, a_why);
 			logger::info("Scene limits: {}", g_last);
 		}
 
@@ -484,7 +484,7 @@ namespace SceneLimits
 			if (!k.ownAuto) return;
 			k.ownAuto = false;
 			Papyrus::StartAutoMode(k.tid);
-			g_last = I18n::Fmt(Tr("thread {}: auto mode handed back"), k.tid);
+			g_last = I18n::FmtTr("thread {}: auto mode handed back", k.tid);
 		}
 
 		// Move the thread to a scene that fits: one within navigation range (OStim walks there). Nothing near: a second, wider look.
@@ -543,8 +543,8 @@ namespace SceneLimits
 			const Limit* broken = Breaks(k, roles);
 			if (!broken) return;
 			++k.redirects;
-			const std::string why = broken->dir == Dir::kPassive ? I18n::Fmt(Tr("{} ({}) isn't ready to take the lead"), broken->name, PersName(broken->pers))
-																 : I18n::Fmt(Tr("{} ({}) won't be underneath"), broken->name, PersName(broken->pers));
+			const std::string why = broken->dir == Dir::kPassive ? I18n::FmtTr("{} ({}) isn't ready to take the lead", broken->name, PersName(broken->pers))
+																 : I18n::FmtTr("{} ({}) won't be underneath", broken->name, PersName(broken->pers));
 			if (k.player && c.notify) Papyrus::Notify("OSIS: " + why);
 			Move(k, kRedirectRange, false, Tr("redirected (") + why + ")");
 		}
@@ -561,14 +561,14 @@ namespace SceneLimits
 			if (k->ownAuto && k->player && now - k->stoppedAt > kStopGrace) {
 				// Auto mode looked on to the player and they pressed OStim's auto-mode key: hand it back.
 				k->ownAuto = false;
-				g_last = I18n::Fmt(Tr("thread {}: auto mode off (player)"), a_tid);
+				g_last = I18n::FmtTr("thread {}: auto mode off (player)", a_tid);
 				return;
 			}
 			k->stoppedAt = now;
 			if (!k->ownAuto) {
 				k->ownAuto = true;
 				k->nextAuto = now + RandF(2.0f, 6.0f);
-				g_last = I18n::Fmt(Tr("thread {}: auto mode taken over (scenes that fit the limits)"), a_tid);
+				g_last = I18n::FmtTr("thread {}: auto mode taken over (scenes that fit the limits)", a_tid);
 				logger::info("Scene limits: {}", g_last);
 			}
 		}
@@ -655,7 +655,7 @@ namespace SceneLimits
 				k.signature = sig;
 				k.giveUp = false;
 				k.failures = 0;
-				g_last = I18n::Fmt(Tr("thread {}: {}"), k.tid, LimitsText(k));
+				g_last = I18n::FmtTr("thread {}: {}", k.tid, LimitsText(k));
 				if (!sig.empty()) logger::info("Scene limits: {}", g_last);
 				Debug::Log(Debug::Cat::Scene, "scene limits: {}", g_last);
 			}
@@ -850,9 +850,9 @@ namespace SceneLimits
 			driven += k.ownAuto;
 			redirects += k.redirects;
 			steps += k.steps;
-			scenes += I18n::Fmt(Tr("\nThread {} is on {}: {}; {}"), tid, k.scene, ExplainRoles(k.scene), LimitsText(k));
+			scenes += I18n::FmtTr("\nThread {} is on {}: {}; {}", tid, k.scene, ExplainRoles(k.scene), LimitsText(k));
 		}
-		return I18n::Fmt(Tr("{} thread(s) limited by personality ({} on our auto mode; {} auto step(s), {} redirect(s)); scene menu trimmed {} time(s){}\nLast: {}"),
+		return I18n::FmtTr("{} thread(s) limited by personality ({} on our auto mode; {} auto step(s), {} redirect(s)); scene menu trimmed {} time(s){}\nLast: {}",
 			limited, driven, steps, redirects, g_menuTrims.load(), scenes, g_last);
 	}
 }

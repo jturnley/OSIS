@@ -888,9 +888,9 @@ namespace MoanVolume
 		const auto c = ReadCfg();
 		if (!c.on) return Tr("off");
 		const auto s = LipSync::LevelScaleInfo();
-		return I18n::Fmt(Tr("{}; {} voice-set sound(s) shaped as they started ({} muted by a rule), {} corrected afterwards, {} wrong-class takeover tries; {}"), g_hooked ? Tr("sound start hook installed") : Tr("no start hook (the per-tick correction does it)"),
+		return I18n::FmtTr("{}; {} voice-set sound(s) shaped as they started ({} muted by a rule), {} corrected afterwards, {} wrong-class takeover tries; {}", g_hooked ? Tr("sound start hook installed") : Tr("no start hook (the per-tick correction does it)"),
 			g_atStart.load() + g_muted.load(), g_muted.load(), g_late.load(), g_rejected.load(),
-			s.ready ? I18n::Fmt(Tr("loudness of {} files measured: quiet below {:.1f} dBFS, loud from {:.1f}"), s.count[0] + s.count[1] + s.count[2], s.quietBelow, s.loudFrom)
+			s.ready ? I18n::FmtTr("loudness of {} files measured: quiet below {:.1f} dBFS, loud from {:.1f}", s.count[0] + s.count[1] + s.count[2], s.quietBelow, s.loudFrom)
 					: std::string(Tr("loudness not measured yet")));
 	}
 }

@@ -164,7 +164,7 @@ namespace Skin
 			int slot = st.slot[effect];
 			if (path.empty()) {
 				// An effect with no texture set (the saliva one, by default) is off; said once, not at every toggle of the blush beside it.
-				const auto msg = I18n::Fmt(Tr("no texture for effect {}"), effect);
+				const auto msg = I18n::FmtTr("no texture for effect {}", effect);
 				static unsigned s_told = 0;
 				if (!(s_told & (1u << effect))) {
 					s_told |= 1u << effect;
@@ -177,11 +177,11 @@ namespace Skin
 				if (g_missing.insert(path).second) {
 					logger::warn("Living Skin: texture not found, that overlay is skipped: {}", path);
 				}
-				g_status = I18n::Fmt(Tr("texture not found: {}"), path);
+				g_status = I18n::FmtTr("texture not found: {}", path);
 				return;
 			}
 			if (slot < 0) {
-				const auto msg = I18n::Fmt(Tr("no free face overlay slot (skee64.ini has {}, other mods hold the rest)"), g_faceSlots);
+				const auto msg = I18n::FmtTr("no free face overlay slot (skee64.ini has {}, other mods hold the rest)", g_faceSlots);
 				if (g_status != msg) Debug::Log(Debug::Cat::Skin, "{}: {}", Debug::Label(a), msg);
 				g_status = msg;
 				return;
@@ -193,7 +193,7 @@ namespace Skin
 				ReclaimFaceSlots(a, st);
 				slot = st.slot[effect];
 				if (slot < 0) {
-					const auto msg = I18n::Fmt(Tr("no free face overlay slot (skee64.ini has {}, other mods hold the rest)"), g_faceSlots);
+					const auto msg = I18n::FmtTr("no free face overlay slot (skee64.ini has {}, other mods hold the rest)", g_faceSlots);
 					if (g_status != msg) Debug::Log(Debug::Cat::Skin, "{}: {}", Debug::Label(a), msg);
 					g_status = msg;
 					return;
@@ -261,7 +261,7 @@ namespace Skin
 			SetModifier(a, kSquintL, 0.14f, 0.8f);
 			SetModifier(a, kSquintR, 0.14f, 0.8f);
 			st.until[kTear] = Scenes::Now() + 4.0f;
-			g_status = I18n::Fmt(Tr("{}: tear expression"), a->GetDisplayFullName());
+			g_status = I18n::FmtTr("{}: tear expression", a->GetDisplayFullName());
 		}
 
 		constexpr float kTearCooldown = 20.0f;
@@ -624,6 +624,6 @@ namespace Skin
 	std::string Status()
 	{
 		std::scoped_lock l(g_lock);
-		return I18n::Fmt(Tr("{} ({} actor(s) tracked)"), g_status, g_states.size());
+		return I18n::FmtTr("{} ({} actor(s) tracked)", g_status, g_states.size());
 	}
 }

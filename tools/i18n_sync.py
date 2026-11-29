@@ -35,6 +35,9 @@ def unescape(body):
 
 LIT = r'"(?:[^"\\]|\\.)*"'
 TR_CALL = re.compile(r"\bTr\(\s*(" + LIT + r"(?:\s*" + LIT + r")*)\s*\)")
+# I18n::FmtTr("<template>", args...) - translated format templates (their first argument is
+# the key; the English fallback formats that same key, so these are dictionary keys too)
+FMT_TR = re.compile(r"\bI18n::FmtTr\(\s*(" + LIT + r"(?:\s*" + LIT + r")*)\s*[,)]")
 # Tr(<identifier>[...]) or TrItems(<identifier>, ...) - keys come from the named array's elements
 TR_ARRAY_USE = re.compile(r"\b(?:Tr|TrItems)\(\s*(k[A-Za-z]\w*)\b")
 
@@ -50,6 +53,9 @@ def extract_keys():
 
     for path, s in sources.items():
         for m in TR_CALL.finditer(s):
+            pieces = re.findall(LIT, m.group(1))
+            add("".join(unescape(p[1:-1]) for p in pieces), path)
+        for m in FMT_TR.finditer(s):
             pieces = re.findall(LIT, m.group(1))
             add("".join(unescape(p[1:-1]) for p in pieces), path)
 
@@ -110,10 +116,13 @@ def main():
         "// every other language overlays; edit values here to correct English without a rebuild.\n"
     )
     added = sorted(k for k in keys if k not in en)
-    removed = sorted(k for k in en if k not in keys)
-    en_new = dict(sorted({k: en[k] for k in en if k in keys}.items()))
+    removed = sorted(k for k in en if k not in keys and not k.startswith("$"))
+    en_new = {k: v for k, v in en.items() if k.startswith("$")}  # metadata ("$name") survives
+    for k in sorted(k for k in en if k in keys):
+        en_new[k] = en[k]
     for k in added:
         en_new[k] = k
+    en_new = dict(sorted(en_new.items()))
     save(en_path, en_new, en_header)
     print(f"en.json: {len(en_new)} entries ({len(added)} added, {len(removed)} removed)")
     for k in removed:
@@ -123,7 +132,7 @@ def main():
     zh_path = os.path.join(LANG, "zh-CN.json")
     zh = load(zh_path)
     missing = sorted(k for k in keys if k not in zh)
-    orphaned = sorted(k for k in zh if k not in keys and k not in en_new)
+    orphaned = sorted(k for k in zh if k not in keys and k not in en_new and not k.startswith("$"))
     print(f"zh-CN.json: {len(zh)} entries, {len(missing)} missing, {len(orphaned)} orphaned")
     for k in missing:
         print("  MISSING:", repr(k[:100]))

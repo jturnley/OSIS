@@ -183,7 +183,7 @@ namespace Experience
 		std::scoped_lock l(g_lock);
 		std::size_t obsessed = 0;
 		for (const auto& [id, r] : g_records) obsessed += r.obsessedWith != 0 ? 1 : 0;
-		return I18n::Fmt(Tr("{} actor(s) tracked, {} obsessed with a partner, {} changes this session"), g_records.size(), obsessed, g_grown.load(std::memory_order_relaxed));
+		return I18n::FmtTr("{} actor(s) tracked, {} obsessed with a partner, {} changes this session", g_records.size(), obsessed, g_grown.load(std::memory_order_relaxed));
 	}
 
 	std::unordered_map<RE::FormID, Record> Snapshot()

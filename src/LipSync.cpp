@@ -492,7 +492,7 @@ namespace LipSync
 			const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
 			{
 				std::scoped_lock l(g_lock);
-				g_status = I18n::Fmt(Tr("{} of {} moan files decoded ({} unreadable encoding, {} not installed, {} ms)"),
+				g_status = I18n::FmtTr("{} of {} moan files decoded ({} unreadable encoding, {} not installed, {} ms)",
 					decoded, g_wanted.size(), encoding, notFound, ms);
 			}
 			BuildLevels();
@@ -877,7 +877,7 @@ namespace LipSync
 	{
 		std::scoped_lock l(g_lock);
 		if (Face::Engine::FaceYielded()) return Tr("stood down: an ahegao mod owns the faces");
-		return I18n::Fmt(Tr("{}; last lip-synced: {}"), g_status, g_lastMatch);
+		return I18n::FmtTr("{}; last lip-synced: {}", g_status, g_lastMatch);
 	}
 
 	std::size_t EnvelopeCount()
@@ -1031,7 +1031,7 @@ namespace LipSync
 		}
 		auto* form = RE::TESForm::LookupByID<RE::BGSSoundDescriptorForm>(a_descriptor);
 		if (!form) {
-			r.text = I18n::Fmt(Tr("descriptor {:08X} no longer resolves"), a_descriptor);
+			r.text = I18n::FmtTr("descriptor {:08X} no longer resolves", a_descriptor);
 			return r;
 		}
 		constexpr int kMaxTries = 6;
@@ -1040,7 +1040,7 @@ namespace LipSync
 			RE::BSSoundHandle handle;
 			// Flags 0x10 is what OStim passes for its own moans.
 			if (!am->GetSoundHandle(handle, form, 0x10)) {
-				r.text = I18n::Fmt(Tr("the engine would not build a sound from {:08X}"), a_descriptor);
+				r.text = I18n::FmtTr("the engine would not build a sound from {:08X}", a_descriptor);
 				r.ok = false;
 				return r;
 			}
@@ -1064,8 +1064,8 @@ namespace LipSync
 			handle.Stop();  // a muted try of the wrong class: stopped, and another file is rolled
 			t_rejected = false;
 		}
-		r.text = I18n::Fmt(Tr("{} {:08X} on {} (sound {}{})"), r.ok ? Tr("played") : Tr("Play() failed for"), a_descriptor, a_actor->GetDisplayFullName(), r.soundID,
-			r.tries > 1 ? I18n::Fmt(Tr(", the {} try to get a file of the class asked for"), r.tries) : std::string());
+		r.text = I18n::FmtTr("{} {:08X} on {} (sound {}{})", r.ok ? Tr("played") : Tr("Play() failed for"), a_descriptor, a_actor->GetDisplayFullName(), r.soundID,
+			r.tries > 1 ? I18n::FmtTr(", the {} try to get a file of the class asked for", r.tries) : std::string());
 		return r;
 	}
 

@@ -161,12 +161,12 @@ namespace Exclusions
 				if (vt) {
 					if (a_unique) {
 						const char* id = vt->GetFormEditorID();
-						if (id && *id && ContainsNoCase(id, "unique")) return { true, I18n::Fmt(Tr("its voice type is {}, a unique voice"), id) };
+						if (id && *id && ContainsNoCase(id, "unique")) return { true, I18n::FmtTr("its voice type is {}, a unique voice", id) };
 					}
 					if (a_mod) {
 						if (auto* file = vt->GetFile(0); file && !Official(file->GetFilename())) {
 							const char* id = vt->GetFormEditorID();
-							return { true, I18n::Fmt(Tr("its voice type{}{} comes from {}"), id && *id ? " " : "", id && *id ? id : "", file->GetFilename()) };
+							return { true, I18n::FmtTr("its voice type{}{} comes from {}", id && *id ? " " : "", id && *id ? id : "", file->GetFilename()) };
 						}
 					}
 				}
@@ -322,6 +322,6 @@ namespace Exclusions
 		std::scoped_lock l(g_lock);
 		std::size_t missing = 0;
 		for (const auto& e : g_entries) missing += (e.isId && !e.id) ? 1 : 0;
-		return I18n::Fmt(Tr("{} on the list{}"), g_entries.size(), missing ? I18n::Fmt(Tr(" ({} not found in your load order)"), missing) : std::string());
+		return I18n::FmtTr("{} on the list{}", g_entries.size(), missing ? I18n::FmtTr(" ({} not found in your load order)", missing) : std::string());
 	}
 }

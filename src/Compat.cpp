@@ -29,8 +29,8 @@ namespace Compat
 		auto plugin = [&](const char* name, Module m) {
 			if (dh && dh->LookupModByName(name)) {
 				g_yield[m] = true;
-				g_reason[m] = I18n::Fmt(Tr("stood down: {} is active"), name);
-				g_conflicts.push_back(I18n::Fmt(Tr("{} is active: the {} module is off"), name, Tr(kModuleName[m])));
+				g_reason[m] = I18n::FmtTr("stood down: {} is active", name);
+				g_conflicts.push_back(I18n::FmtTr("{} is active: the {} module is off", name, Tr(kModuleName[m])));
 			}
 		};
 		// The original OSED mods, then this project's Papyrus fallback (renamed so it never
@@ -88,6 +88,6 @@ namespace Compat
 	{
 		if (g_notified || g_conflicts.empty()) return;
 		g_notified = true;
-		Papyrus::Notify(I18n::Fmt(Tr("OSIS: {} old mod(s) still active; see the Status page."), g_conflicts.size()));
+		Papyrus::Notify(I18n::FmtTr("OSIS: {} old mod(s) still active; see the Status page.", g_conflicts.size()));
 	}
 }

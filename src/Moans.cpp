@@ -193,7 +193,7 @@ namespace Moans
 
 			std::scoped_lock l(g_statusLock);
 			++g_climaxPlayed;
-			g_last = I18n::Fmt(Tr("{}: CLIMAX, {} stage {} (the scene says {}, personality shift {:+d}; {} list), volume {:.2f}, loudness classes asked for {:03b}, {} play(s) to get one"), a_actor->GetDisplayFullName(),
+			g_last = I18n::FmtTr("{}: CLIMAX, {} stage {} (the scene says {}, personality shift {:+d}; {} list), volume {:.2f}, loudness classes asked for {:03b}, {} play(s) to get one", a_actor->GetDisplayFullName(),
 				resolved.set->name, choice.index, natural.index, shift, choice.muffled ? Tr("muffled") : Tr("plain"), volume, a_cfg.select ? plan.classMask : 0u, played.tries);
 			if (g_climaxPlayed <= 3) logger::info("Moans: {}", g_last);
 			Debug::Log(Debug::Cat::Moan, "{}", g_last);
@@ -302,7 +302,7 @@ namespace Moans
 
 			std::scoped_lock l(g_statusLock);
 			++g_played;
-			g_last = I18n::Fmt(Tr("{}: {} stage {} (the scene says {}, personality shift {:+d}; {} list), volume {:.2f}, loudness classes asked for {:03b}, {} play(s) to get one, then {:.2f} s"), a_actor->GetDisplayFullName(),
+			g_last = I18n::FmtTr("{}: {} stage {} (the scene says {}, personality shift {:+d}; {} list), volume {:.2f}, loudness classes asked for {:03b}, {} play(s) to get one, then {:.2f} s", a_actor->GetDisplayFullName(),
 				resolved.set->name, choice.index, natural.index, shift, choice.muffled ? Tr("muffled") : Tr("plain"), volume, a_cfg.select ? plan.classMask : 0u, played.tries, interval);
 			if (g_played <= 3) logger::info("Moans: first moans: {}", g_last);
 			st.gate.clear();
@@ -363,8 +363,8 @@ namespace Moans
 		const auto cfg = ReadCfg();
 		std::scoped_lock l(g_statusLock);
 		if (!cfg.enabled) return Tr("off");
-		return I18n::Fmt(Tr("on, {} actor(s); {} moans and {} climaxes played, {} failed, {} with no entry fitting, {} with no voice set, {} not allowed by the scene; "
-			"climaxes: {} with nothing to play, {} left to OStim (the set has climax dialogue). Interval and volume: {}. Last: {}"),
+		return I18n::FmtTr("on, {} actor(s); {} moans and {} climaxes played, {} failed, {} with no entry fitting, {} with no voice set, {} not allowed by the scene; "
+			"climaxes: {} with nothing to play, {} left to OStim (the set has climax dialogue). Interval and volume: {}. Last: {}",
 			g_actors, g_played, g_climaxPlayed, g_failed, g_noEntry, g_noSet, g_notAllowed, g_climaxNone, g_climaxLeft,
 			cfg.fromOStim ? Tr("OStim's") : Tr("OSIS's own"), g_last);
 	}
@@ -376,7 +376,7 @@ namespace Moans
 			a_text = Tr("OStim's moan settings could not be read (OStim.esp not found); OSIS's own are used.");
 			return false;
 		}
-		a_text = I18n::Fmt(Tr("OStim's settings right now: a moan every {:.1f} to {:.1f} s, volume {:.2f}."), lo, hi, vol);
+		a_text = I18n::FmtTr("OStim's settings right now: a moan every {:.1f} to {:.1f} s, volume {:.2f}.", lo, hi, vol);
 		return true;
 	}
 }

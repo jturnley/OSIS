@@ -723,7 +723,7 @@ namespace Virginity
 	std::string Status()
 	{
 		EnsureLoaded();
-		return I18n::Fmt(Tr("OVirginity Reflowered {}; {} first scene(s) given a personality and {} first time(s) this session"), g_present ? Tr("found") : Tr("not found"), g_firstTimes.load(), g_deflowered.load());
+		return I18n::FmtTr("OVirginity Reflowered {}; {} first scene(s) given a personality and {} first time(s) this session", g_present ? Tr("found") : Tr("not found"), g_firstTimes.load(), g_deflowered.load());
 	}
 
 	std::unordered_map<RE::FormID, Record> Snapshot()
