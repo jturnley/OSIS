@@ -250,6 +250,15 @@ Settings are in the SKSE Menu Framework (section "OSIS"). They are kept in
 multipliers, are in `SKSE/Plugins/OSIS/morphs.json`. The mod does not ship either file: the plugin
 creates them the first time the game runs with it, and adds to the INI any setting a newer version
 introduces. Updating the mod therefore keeps what you chose; delete a file to go back to its defaults.
+
+## Interface language
+
+The menu ships in English; other languages are single JSON dictionaries in
+`SKSE/Plugins/OSIS/lang/`. This archive includes Simplified Chinese (`zh-CN.json`) - the menu
+starts in Chinese. Switch languages on the General page (Language combo; "auto" follows the
+game's own language). To add or fix a language, edit or drop a `<code>.json` file in that folder
+(no rebuild needed) - see `How To Translate.txt` beside it. CJK text needs the menu framework's
+font settings (SKSEMenuFramework.ini: `[Fonts] EnableChinese=true` and a CJK `PrimaryFont`).
 Who is religious, for the first-time model (OVirginity Reflowered must be installed for that: it says who is a virgin), comes from the base game's temple and priest factions;
 put names of your own in `SKSE/Plugins/OSIS/npc_religion_user.txt` (`name|religious`, `name|dibella` or `name|none`).
 Actors OSIS leaves alone (an NPC another mod gave a voice or a face of its own, whom OSIS would otherwise treat like anyone else): the menu's General page keeps `SKSE/Plugins/OSIS/excluded_actors.txt`; a line is a name or `Plugin.esp|FormID`.
