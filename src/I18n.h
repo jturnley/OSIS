@@ -14,10 +14,10 @@
 #include <utility>
 #include <vector>
 
-// Interface translations. Dictionaries live at Data/SKSE/Plugins/OSIS/lang/: en.json is the
-// base layer (the English display text, so English can be corrected or updated without a
-// rebuild), and <code>.json overlays it for the selected language. A key that no dictionary
-// covers falls back to the source key, which is the English text the code was built with.
+// Interface translations (English-as-key, gettext-style). Every dictionary lives at
+// Data/SKSE/Plugins/OSIS/lang/<code>.json as a flat object mapping the English source text to
+// its translation; anything a dictionary does not cover falls back to the source key, which
+// is the English text the code was built with. English needs no dictionary - it is the keys.
 //
 // Languages are discovered by scanning the directory: dropping a <code>.json into lang/ adds
 // it to the picker without any code change. Each file may self-name with a "$name" entry
@@ -37,8 +37,9 @@ namespace I18n
 	// Languages available in lang/ (including the en base), with a short TTL cache.
 	[[nodiscard]] std::vector<LanguageInfo> AvailableLanguages();
 
-	// Load en.json plus <a_code>.json and install the merged dictionary. "auto" resolves
-	// through the game language; an unknown code or a failed load falls back to English.
+	// Install the dictionary for a_code ("en" installs none - English is the keys). "auto"
+	// resolves through the game language; an unknown code or a failed load falls back to
+	// English.
 	void SetLanguage(std::string_view a_code);
 	[[nodiscard]] std::string Language();
 

@@ -137,6 +137,7 @@ namespace I18n
 			auto path = entry.path();
 			if (path.extension() != ".json") continue;
 			const auto code = path.stem().string();
+			if (code == "en") continue;  // English is the keys themselves - it needs no dictionary
 			std::ifstream in(path, std::ios::binary);
 			if (!in) continue;
 			std::string name(code);
@@ -149,6 +150,7 @@ namespace I18n
 			found.push_back({ code, name });
 		}
 		std::ranges::sort(found, {}, &LanguageInfo::code);
+		found.insert(found.begin(), {"en", "English"});  // always offered; needs no dictionary
 
 		std::scoped_lock l(cacheLock);
 		cache = std::move(found);
@@ -172,20 +174,20 @@ namespace I18n
 			logger::info("I18n: auto resolves to '{}' (game language {})", code, game);
 		}
 
-		// Two layers: en.json is the base (the English display text), the selected file overlays
-		// it. Whatever no dictionary covers falls back to the source key - the English text the
-		// code was built with - so fresh upstream strings show up in English until translated.
-		auto merged = std::make_shared<Dictionary>();
-		const auto base = LoadJsonInto(std::filesystem::path(kLangDir) / "en.json", *merged);
-		std::size_t overlay = 0;
-		if (code != "en") overlay = LoadJsonInto(std::filesystem::path(kLangDir) / (code + ".json"), *merged);
-		logger::info("I18n: language '{}' with {} overlay entr{} on {} base entr{} ({})", code, overlay,
-			overlay == 1 ? "y" : "ies", base, base == 1 ? "y" : "ies", merged->size());
+		// English-as-key: the dictionary maps the English source text to its translation, and
+		// anything it does not cover falls back to the source key - the English text the code
+		// was built with. English itself is the keys, so it installs an empty dictionary.
+		auto loaded = std::make_shared<Dictionary>();
+		std::size_t entries = 0;
+		if (code != "en") {
+			entries = LoadJsonInto(std::filesystem::path(kLangDir) / (code + ".json"), *loaded);
+		}
+		logger::info("I18n: language '{}' with {} entr{} loaded", code, entries, entries == 1 ? "y" : "ies");
 
 		auto& state = GetState();
 		std::scoped_lock l(StateLock());
 		state.retired.push_back(std::move(state.dictionary));  // pointers handed out by Tr stay valid
-		state.dictionary = std::move(merged);
+		state.dictionary = std::move(loaded);
 		state.language = code;
 	}
 

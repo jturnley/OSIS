@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # OSIS i18n dictionary sync (run with: python -I tools/i18n_sync.py)
 #
-# Extracts every Tr() key from the sources and:
-#   1. regenerates dist/SKSE/Plugins/OSIS/lang/en.json (the English display text);
-#   2. reports zh-CN.json entries that are missing (new/upstream text) or orphaned (the English
-#      text changed), so translations can be brought over one by one.
+# Extracts every key from the sources (the English source text) and reports, for each
+# language dictionary in dist/SKSE/Plugins/OSIS/lang/, the entries that are MISSING
+# (new/upstream text to translate) or ORPHANED (the English text changed, old
+# translations stale) - the translator's changelog after every merge.
 #
-# Keys come from three shapes:
+# Keys come from four shapes:
 #   - Tr("literal" "pieces...")           direct call sites (adjacent literals concatenate)
+#   - I18n::FmtTr("<template>", args)     translated format templates
 #   - Tr(kName[i]) / TrItems(kName, n)    combo-item and label arrays: every element is a key
 #   - Tr(kName)                           single constexpr strings (kHeader, kReloadNote)
 
@@ -108,36 +109,23 @@ def main():
 
     os.makedirs(LANG, exist_ok=True)
 
-    # 1. en.json: the English display text, identity-mapped.
-    en_path = os.path.join(LANG, "en.json")
-    en = load(en_path)
-    en_header = (
-        "// OSIS English dictionary: keys are the English source text. This file is the base layer\n"
-        "// every other language overlays; edit values here to correct English without a rebuild.\n"
+    # Every language dictionary in lang/ (en.json is not one: English is the source keys).
+    dictionaries = sorted(
+        p for p in glob.glob(os.path.join(LANG, "*.json")) if os.path.basename(p) != "en.json"
     )
-    added = sorted(k for k in keys if k not in en)
-    removed = sorted(k for k in en if k not in keys and not k.startswith("$"))
-    en_new = {k: v for k, v in en.items() if k.startswith("$")}  # metadata ("$name") survives
-    for k in sorted(k for k in en if k in keys):
-        en_new[k] = en[k]
-    for k in added:
-        en_new[k] = k
-    en_new = dict(sorted(en_new.items()))
-    save(en_path, en_new, en_header)
-    print(f"en.json: {len(en_new)} entries ({len(added)} added, {len(removed)} removed)")
-    for k in removed:
-        print("  REMOVED from en.json:", repr(k[:70]))
+    if not dictionaries:
+        print("no language dictionaries found in", LANG)
 
-    # 2. zh-CN.json coverage report.
-    zh_path = os.path.join(LANG, "zh-CN.json")
-    zh = load(zh_path)
-    missing = sorted(k for k in keys if k not in zh)
-    orphaned = sorted(k for k in zh if k not in keys and k not in en_new and not k.startswith("$"))
-    print(f"zh-CN.json: {len(zh)} entries, {len(missing)} missing, {len(orphaned)} orphaned")
-    for k in missing:
-        print("  MISSING:", repr(k[:100]))
-    for k in orphaned:
-        print("  ORPHANED (English text changed):", repr(k[:60]), "->", repr(zh[k][:40]))
+    for path in dictionaries:
+        code = os.path.splitext(os.path.basename(path))[0]
+        data = load(path)
+        missing = sorted(k for k in keys if k not in data)
+        orphaned = sorted(k for k in data if k not in keys and not k.startswith("$"))
+        print(f"{code}.json: {len(data)} entries, {len(missing)} missing, {len(orphaned)} orphaned")
+        for k in missing:
+            print("  MISSING:", repr(k[:100]))
+        for k in orphaned:
+            print("  ORPHANED (English text changed):", repr(k[:60]), "->", repr(data[k][:40]))
 
     return 0
 
