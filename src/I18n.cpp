@@ -82,8 +82,9 @@ namespace
 		return count;
 	}
 
-	std::string_view SelfName(const nlohmann::json& a_json)
+	std::string SelfName(const nlohmann::json& a_json)
 	{
+		// std::string by value: a string_view here would point into a dead temporary.
 		if (a_json.is_object()) {
 			const auto it = a_json.find("$name");
 			if (it != a_json.end() && it->is_string()) return it->get<std::string>();
