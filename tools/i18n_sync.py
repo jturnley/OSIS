@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # OSIS i18n dictionary sync (run with: python -I tools/i18n_sync.py)
 #
-# Extracts every key from the sources (the English source text) and reports, for each
-# language dictionary in dist/SKSE/Plugins/OSIS/lang/, the entries that are MISSING
-# (new/upstream text to translate) or ORPHANED (the English text changed, old
-# translations stale) - the translator's changelog after every merge.
+# Extracts every key from the sources (the English source text) and:
+#   1. regenerates dist/SKSE/Plugins/OSIS/lang/template.json - every key with an empty value,
+#      the file translators copy to <code>.json and fill in (empty values show English);
+#   2. reports, for each language dictionary in the same folder, the entries that are MISSING
+#      or EMPTY (new/upstream text to translate) or ORPHANED (the English text changed, old
+#      translations stale) - the translator's changelog after every merge.
 #
 # Keys come from four shapes:
 #   - Tr("literal" "pieces...")           direct call sites (adjacent literals concatenate)
@@ -116,12 +118,30 @@ def main():
     if not dictionaries:
         print("no language dictionaries found in", LANG)
 
+    # template.json: every current key with an empty value - translators copy it to
+    # <code>.json and fill it in; an empty value renders as English, never as blank.
+    template_path = os.path.join(LANG, "template.json")
+    template = load(template_path)
+    template_header = (
+        "// OSIS translator template: copy this file to <code>.json (e.g. zh-TW.json), set \"$name\"\n"
+        "// to the language's own name, and translate the values. Keys must stay exactly as they are.\n"
+        "// Empty values are fine - they display the English text - and // comments are ignored on load.\n"
+    )
+    stale_t = sorted(k for k in template if k not in keys and not k.startswith("$"))
+    template_new = {k: v for k, v in template.items() if k.startswith("$") or k in keys}
+    for k in sorted(k for k in keys if k not in template_new):
+        template_new[k] = ""
+    template_new.setdefault("$name", "")
+    save(template_path, dict(sorted(template_new.items())), template_header)
+    print(f"template.json: {len(template_new) - 1} keys with empty values "
+          f"({len(stale_t)} stale removed)")
+
     for path in dictionaries:
         code = os.path.splitext(os.path.basename(path))[0]
         data = load(path)
-        missing = sorted(k for k in keys if k not in data)
+        missing = sorted(k for k in keys if k not in data or not data[k])
         orphaned = sorted(k for k in data if k not in keys and not k.startswith("$"))
-        print(f"{code}.json: {len(data)} entries, {len(missing)} missing, {len(orphaned)} orphaned")
+        print(f"{code}.json: {len(data)} entries, {len(missing)} missing/empty, {len(orphaned)} orphaned")
         for k in missing:
             print("  MISSING:", repr(k[:100]))
         for k in orphaned:

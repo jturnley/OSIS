@@ -8,6 +8,13 @@ OSIS 界面翻译指南 / OSIS translation guide
   Dropping a new file in adds the language to the OSIS > General > Language picker,
   no code change needed.
 
+从模板开始 / Start from the template
+  同目录的 template.json 含全部条目(值为空)。复制它、改成你的语言代码、
+  填上 "$name" 和译文即可;留空的条目自动显示英文,可以渐进翻译。
+  template.json beside this file holds every entry with empty values. Copy it to
+  <code>.json, set "$name", and translate; empty values display the English text,
+  so a dictionary can be filled in gradually.
+
 文件格式 / File format
   JSON 对象:键 = 英文原文(不要改键),值 = 译文。
   JSON object: key = the English source text (never change keys), value = your translation.

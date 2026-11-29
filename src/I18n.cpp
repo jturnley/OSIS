@@ -138,7 +138,8 @@ namespace I18n
 			auto path = entry.path();
 			if (path.extension() != ".json") continue;
 			const auto code = path.stem().string();
-			if (code == "en") continue;  // English is the keys themselves - it needs no dictionary
+			if (code == "en") continue;       // English is the keys themselves - it needs no dictionary
+			if (code == "template") continue; // the translators' empty-value template
 			std::ifstream in(path, std::ios::binary);
 			if (!in) continue;
 			std::string name(code);
@@ -163,6 +164,7 @@ namespace I18n
 	{
 		// Resolve the code: "auto" asks the game's own language and matches what is installed.
 		std::string code{ a_code.empty() ? "auto" : a_code };
+		if (code == "template") code = "en";  // the translators' empty-value file is not a language
 		if (code == "auto") {
 			const auto game = GameLanguage();
 			code = "en";
@@ -202,7 +204,11 @@ namespace I18n
 	{
 		std::scoped_lock l(StateLock());
 		const auto& dictionary = *GetState().dictionary;
-		if (auto it = dictionary.find(a_key); it != dictionary.end()) return it->second.c_str();
+		// An empty value counts as untranslated (translators work from a template with empty
+		// values and can fill them in gradually): it falls back to the English key text.
+		if (auto it = dictionary.find(a_key); it != dictionary.end() && !it->second.empty()) {
+			return it->second.c_str();
+		}
 		return a_key.data();
 	}
 }
