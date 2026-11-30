@@ -25,7 +25,7 @@ namespace Face::Engine::detail
 		std::mutex g_tongueLock;
 		std::unordered_set<RE::FormID> g_ourTongues;
 		float g_watcherNext = 0.0f;
-		std::string g_watcherStatus = "OFF";
+		std::string g_watcherStatus = Tr("OFF");
 
 		std::string LayerEventName(Thread& t, int raw, bool shy, bool bold)
 		{
@@ -55,7 +55,7 @@ namespace Face::Engine::detail
 			SetPh(a, 1, big, 0.16f);
 			SetPh(a, 0, aah, 0.16f);
 			SetPh(a, 11, 0, 0.16f);
-			SetOwners(s, "OSED Anime", tongueVisible ? "Anime tongue" : "Tongue prime", "Anime eyes", s.headOwner);
+			SetOwners(s, Tr("OSED Anime"), tongueVisible ? Tr("Anime tongue") : Tr("Tongue prime"), Tr("Anime eyes"), s.headOwner);
 		}
 
 		bool TongueLifeMoment(Thread& t, Slot& s, RE::Actor* a, int raw, bool yieldMouth)
@@ -115,7 +115,7 @@ namespace Face::Engine::detail
 		void ApplyOSEDMicroLayer(Thread& t, Slot& s, RE::Actor* a, int idx, int raw, bool shy, bool bold, bool yieldMouth)
 		{
 			if (!S::bExcitementGradient && !shy && !bold) {
-				SetOwners(s, "OStim assist", MouthOwnerLabel(t, s, a, yieldMouth), "OStim eyes", s.headOwner);
+				SetOwners(s, Tr("OStim assist"), MouthOwnerLabel(t, s, a, yieldMouth), Tr("OStim eyes"), s.headOwner);
 				return;
 			}
 			int squint = ClampI(6 + raw / 6, 0, 44);
@@ -189,8 +189,8 @@ namespace Face::Engine::detail
 					SetPh(a, 11, open / 5, tr);
 				}
 			}
-			const char* face = shy ? "OStim assist/shy" : (bold ? "OStim assist/bold" : "OStim assist");
-			const char* eye = shy ? "OSED shy eyes" : (bold ? "OSED bold eyes" : "OSED micro eyes");
+			const char* face = shy ? Tr("OStim assist/shy") : (bold ? Tr("OStim assist/bold") : Tr("OStim assist"));
+			const char* eye = shy ? Tr("OSED shy eyes") : (bold ? Tr("OSED bold eyes") : Tr("OSED micro eyes"));
 			SetOwners(s, face, MouthOwnerLabel(t, s, a, yieldMouth), eye, s.headOwner);
 		}
 
@@ -204,7 +204,7 @@ namespace Face::Engine::detail
 			}
 			std::string id = t.sceneID;
 			std::ranges::transform(id, id.begin(), [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
-			for (const char* token : { "idle", "hub", "navigation", "menu" }) {
+			for (const char* token : { Tr("idle"), "hub", "navigation", "menu" }) {
 				if (id.find(token) != std::string::npos) {
 					t.normalProbe = std::string("scene-name ") + token;
 					return true;
@@ -314,7 +314,7 @@ namespace Face::Engine::detail
 
 		if (S::iMode != S::kDirector) {
 			ApplyAnimeDirectLayer(s, a, raw, yieldMouth, tongueJson);
-			SetOwners(s, "OSED Anime", yieldMouth ? MouthOwnerLabel(t, s, a, true) : (tongueJson ? "Anime JSON prime" : "Anime JSON"), "Anime JSON", s.headOwner);
+			SetOwners(s, Tr("OSED Anime"), yieldMouth ? MouthOwnerLabel(t, s, a, true) : (tongueJson ? Tr("Anime JSON prime") : Tr("Anime JSON")), Tr("Anime JSON"), s.headOwner);
 			return;
 		}
 		int lookUp = ClampI(42 + raw / 2, 55, 92);
@@ -344,9 +344,9 @@ namespace Face::Engine::detail
 			SetPh(a, 1, open, 0.22f);
 			SetPh(a, 0, open / 3, 0.22f);
 			SetPh(a, 11, 0, 0.22f);
-			SetOwners(s, "OSED Anime", "Anime mouth", "Anime eyes", s.headOwner);
+			SetOwners(s, Tr("OSED Anime"), Tr("Anime mouth"), Tr("Anime eyes"), s.headOwner);
 		} else {
-			SetOwners(s, "OSED Anime", MouthOwnerLabel(t, s, a, true), "Anime eyes", s.headOwner);
+			SetOwners(s, Tr("OSED Anime"), MouthOwnerLabel(t, s, a, true), Tr("Anime eyes"), s.headOwner);
 		}
 	}
 
@@ -432,7 +432,7 @@ namespace Face::Engine::detail
 		if (!a) return;
 		if (s.libTongue) return;  // the override pool has it out; nothing here may take it back
 		if (AhegaoYield()) {
-			SetOwners(s, "Ahegao mod yield", "Ahegao mod yield", "Ahegao mod yield", s.headOwner);
+			SetOwners(s, Tr("Ahegao mod yield"), Tr("Ahegao mod yield"), Tr("Ahegao mod yield"), s.headOwner);
 			return;
 		}
 		const int raw = Raw(a);
@@ -460,7 +460,7 @@ namespace Face::Engine::detail
 			if (!s.tongueOn && s.tonguePrimeUntil <= now) s.tonguePrimeUntil = now + 0.35f;
 			if (s.tonguePrimeUntil > now) {
 				if (director) ShapeAnimeTongueMouth(s, a, raw, false);
-				else SetOwners(s, "OSED Anime", "Anime JSON prime", "Anime JSON", s.headOwner);
+				else SetOwners(s, Tr("OSED Anime"), Tr("Anime JSON prime"), Tr("Anime JSON"), s.headOwner);
 				return;
 			}
 			// Director has no JSON event to time the tongue window, so it keeps the tongue
@@ -468,7 +468,7 @@ namespace Face::Engine::detail
 			const bool window = director ? s.tongueHoldUntil > now : (s.jsonEvent == "osis_anime_peak_tongue" && now < s.jsonUntil - 0.6f);
 			if (window) {
 				if (director) ShapeAnimeTongueMouth(s, a, raw, true);
-				else SetOwners(s, "OSED Anime", "Anime tongue JSON", "Anime JSON", s.headOwner);
+				else SetOwners(s, Tr("OSED Anime"), Tr("Anime tongue JSON"), Tr("Anime JSON"), s.headOwner);
 				SetOSEDTongue(s, a, true);
 			} else {
 				SetOSEDTongue(s, a, false);
@@ -511,7 +511,7 @@ namespace Face::Engine::detail
 		if (AhegaoYield()) {
 			PulseActor(t, s, a, dom, PhrasePhase(t, idx, enjEff), enjEff);
 			Pulse::Emit("OSED_Mode", t.id, a, static_cast<float>(S::iMode));
-			SetOwners(s, "Ahegao mod yield", "Ahegao mod yield", "Ahegao mod yield", "Ahegao mod yield");
+			SetOwners(s, Tr("Ahegao mod yield"), Tr("Ahegao mod yield"), Tr("Ahegao mod yield"), Tr("Ahegao mod yield"));
 			return;
 		}
 		// The takeover toggle used to be honored only by the dormant replace mode, so OStim
@@ -544,10 +544,10 @@ namespace Face::Engine::detail
 		RE::Actor* partner = PrimaryPartner(t, s);
 		if (yieldMouth) {
 			ClearLook(a);
-			s.headOwner = "Yielded with mouth";
+			s.headOwner = Tr("Yielded with mouth");
 		} else if (S::bGaze && partner && (!S::bGazeConsentOnly || t.consent)) {
 			SetGaze(t, s, a, partner);
-			s.headOwner = "OStim layer gaze";
+			s.headOwner = Tr("OStim layer gaze");
 		} else if (!S::bGaze) {
 			s.headOwner = "OStim";
 		}
@@ -567,7 +567,7 @@ namespace Face::Engine::detail
 		if (t.normalActive && !t.consent) {
 			SetPh(a, 0, 0, 0.30f);
 			SetPh(a, 2, 8, 0.30f);
-			s.mouthOwner = "Normal brace";
+			s.mouthOwner = Tr("Normal brace");
 			return;
 		}
 		float heat = 0.0f;
@@ -590,7 +590,7 @@ namespace Face::Engine::detail
 			SetPh(a, 2, ClampI(8 + static_cast<int>(heat * 14.0f), 8, 22), 0.35f);
 			SetPh(a, 0, ClampI(peak / 2, 0, 14), 0.35f);
 			SetPh(a, 11, 0, 0.35f);
-			s.mouthOwner = "Normal lip-bite";
+			s.mouthOwner = Tr("Normal lip-bite");
 			return;
 		}
 		if (open <= 0) {
@@ -602,7 +602,7 @@ namespace Face::Engine::detail
 			if (t.normalActive) SetPh(a, 2, 0, 0.35f);
 			if (style >= 1.0f) SetPh(a, 11, open / 5, 0.35f);
 		}
-		s.mouthOwner = "Assist breath";
+		s.mouthOwner = Tr("Assist breath");
 	}
 
 	// ------------------------------------------------------------------ normal state
@@ -614,7 +614,7 @@ namespace Face::Engine::detail
 		}
 		const bool active = IsNormalStateScene(t);
 		if (t.normalActive && !active) {
-			for (auto& s : t.slots) s.normalMood = "Handoff";
+			for (auto& s : t.slots) s.normalMood = Tr("Handoff");
 		}
 		if (sceneChanged && active != t.normalActive) logger::debug("thread {} normal-state {} ({})", t.id, active, t.normalProbe);
 		t.normalActive = active;
@@ -636,7 +636,7 @@ namespace Face::Engine::detail
 		}
 		const auto& k = s.hintKind;
 		auto has = [&](const char* x) { return k.find(x) != std::string::npos; };
-		if (has("needy") || has("warm") || has("tender") || has("playful")) return ClampF(s.hintStrength * 0.35f, 0.0f, 0.35f);
+		if (has(Tr("needy")) || has("warm") || has("tender") || has("playful")) return ClampF(s.hintStrength * 0.35f, 0.0f, 0.35f);
 		if (has("shy")) return ClampF(s.hintStrength * 0.18f, 0.0f, 0.18f);
 		return ClampF(s.hintStrength * 0.12f, 0.0f, 0.12f);
 	}
@@ -652,10 +652,10 @@ namespace Face::Engine::detail
 		s.archSource = src;
 		RE::Actor* partner = PrimaryPartner(t, s);
 		if (AhegaoYield()) {
-			s.normalMood = "yielded";
+			s.normalMood = Tr("yielded");
 			PulseActor(t, s, a, kAnticipation, PhrasePhase(t, idx, raw), raw);
 			Pulse::Emit("OSED_Normal", t.id, a, static_cast<float>(raw));
-			SetOwners(s, "Ahegao mod yield", "Ahegao mod yield", "Ahegao mod yield", "Ahegao mod yield");
+			SetOwners(s, Tr("Ahegao mod yield"), Tr("Ahegao mod yield"), Tr("Ahegao mod yield"), Tr("Ahegao mod yield"));
 			return;
 		}
 		if (S::iMode == S::kDirector || S::bTakeOverFace) ReleaseOStimFace(s, a);
@@ -670,41 +670,41 @@ namespace Face::Engine::detail
 		int browIn = 0;
 		int browUp = ClampI(static_cast<int>(6.0f * amp), 0, 18);
 		int browDown = 0;
-		std::string mood = "anticipating";
+		std::string mood = Tr("anticipating");
 		if (S::bNormalPreWarm && t.consent) squint = ClampI(squint + static_cast<int>(static_cast<float>(raw) * amp / 22.0f), 0, 34);
 		if (t.consent && heat > 0.0f) {
 			squint = ClampI(squint + static_cast<int>((10.0f + style * 6.0f) * heatAmp), 0, 38 + static_cast<int>(style * 8.0f));
 			browUp = ClampI(browUp + static_cast<int>((4.0f + style * 3.0f) * heatAmp), 0, 28);
-			if (heat > 0.52f) mood = "wanting";
+			if (heat > 0.52f) mood = Tr("wanting");
 		}
 		if (!t.consent) {
 			squint = ClampI(18 + static_cast<int>(style * 4.0f), 0, 35);
 			browIn = 18;
 			browDown = 15;
 			browUp = 0;
-			mood = "braced";
+			mood = Tr("braced");
 		} else if (arch == 3) {
 			browIn = ClampI(10 + static_cast<int>(amp * 8.0f) + static_cast<int>(heatAmp * 8.0f), 0, 32);
 			squint = ClampI(squint + 4 + static_cast<int>(heatAmp * 4.0f), 0, 42);
-			mood = heat > 0.48f ? "flustered" : "bashful";
+			mood = heat > 0.48f ? Tr("flustered") : Tr("bashful");
 		} else if (arch == 4) {
 			browDown = ClampI(4 + static_cast<int>(amp * 5.0f) + static_cast<int>(heatAmp * 6.0f), 0, 22);
 			browUp = ClampI(static_cast<int>(heatAmp * 5.0f), 0, 12);
-			mood = heat > 0.55f ? "hungry" : "composed";
+			mood = heat > 0.55f ? Tr("hungry") : Tr("composed");
 		} else if (arch == 2) {
 			browUp = ClampI(browUp + 6 + static_cast<int>(heatAmp * 6.0f), 0, 30);
 			browDown = ClampI(static_cast<int>(heatAmp * 5.0f), 0, 12);
-			mood = heat > 0.55f ? "hungry" : "eager";
+			mood = heat > 0.55f ? Tr("hungry") : Tr("eager");
 		} else if (arch == 1) {
 			squint = ClampI((squint / 2) + static_cast<int>(heatAmp * 5.0f), 0, 26);
 			browDown = ClampI(5 + static_cast<int>(amp * 4.0f) + static_cast<int>(heatAmp * 4.0f), 0, 18);
-			mood = heat > 0.65f ? "focused" : "controlled";
+			mood = heat > 0.65f ? Tr("focused") : Tr("controlled");
 		}
-		if (t.consent && hintBoost > 0.10f && heat > 0.35f) mood = "needy";
+		if (t.consent && hintBoost > 0.10f && heat > 0.35f) mood = Tr("needy");
 		if (S::bExposureAware && t.consent && IsNude(a) && raw < 50) {
 			browIn = ClampI(browIn + 6, 0, 30);
 			squint = ClampI(squint + 3, 0, 36);
-			mood = "exposed";
+			mood = Tr("exposed");
 		}
 		const float tr = S::fTransition;
 		SetMod(a, 28, EyeValue(squint), tr);
@@ -717,7 +717,7 @@ namespace Face::Engine::detail
 		SetMod(a, 23, BrowValue(browUp), tr);
 		if (t.consent && style >= 1.5f && heat >= 0.82f) {
 			SetMod(a, 27, EyeValue(ClampI(static_cast<int>(heatAmp * 18.0f), 8, 24)), tr);
-			mood = "can't wait";
+			mood = Tr("can't wait");
 		} else if (t.consent) {
 			SetMod(a, 27, 0, tr);
 		}
@@ -754,21 +754,21 @@ namespace Face::Engine::detail
 		auto* player = RE::PlayerCharacter::GetSingleton();
 		if (!t.consent) {
 			ClearLook(a);
-			s.headOwner = "Normal brace";
+			s.headOwner = Tr("Normal brace");
 		} else if (S::bGaze && RandFloat(0.0f, 1.0f) <= gazeChance) {
 			if (partner) {
 				SetGaze(t, s, a, partner);
-				s.headOwner = "Normal gaze";
+				s.headOwner = Tr("Normal gaze");
 			} else if (S::bNormalGlancePlayer && !a->IsPlayerRef() && player) {
 				LookAt(a, player);
-				s.headOwner = "Player glance";
+				s.headOwner = Tr("Player glance");
 			}
 		} else {
 			ClearLook(a);
-			s.headOwner = "Normal glance-away";
+			s.headOwner = Tr("Normal glance-away");
 		}
 		s.normalMood = mood;
-		SetOwners(s, "Normal/" + mood, yieldMouth ? MouthOwnerLabel(t, s, a, true) : "Normal breath", "Normal eyes", s.headOwner);
+		SetOwners(s, Tr("Normal/") + mood, yieldMouth ? MouthOwnerLabel(t, s, a, true) : Tr("Normal breath"), Tr("Normal eyes"), s.headOwner);
 		PulseActor(t, s, a, kAnticipation, PhrasePhase(t, idx, raw), raw);
 		Pulse::Emit("OSED_Normal", t.id, a, static_cast<float>(raw));
 	}
@@ -787,7 +787,7 @@ namespace Face::Engine::detail
 	{
 		auto* player = RE::PlayerCharacter::GetSingleton();
 		if (!S::bWatcher || !t.active || !player) {
-			g_watcherStatus = "OFF";
+			g_watcherStatus = Tr("OFF");
 			return;
 		}
 		const float now = Scenes::Now();
@@ -801,7 +801,7 @@ namespace Face::Engine::detail
 			if (a && IsValidWatcher(a) && a->GetPosition().GetDistance(player->GetPosition()) <= 1200.0f) nearby.push_back(a);
 		}
 		if (nearby.empty()) {
-			g_watcherStatus = "no safe nearby witness";
+			g_watcherStatus = Tr("no safe nearby witness");
 			return;
 		}
 		RE::Actor* w = nearby[RandInt(0, static_cast<int>(nearby.size()) - 1)];
@@ -822,7 +822,7 @@ namespace Face::Engine::detail
 		SetMod(w, 18, BrowValue(browDown), 0.55f);
 		SetMod(w, 19, BrowValue(browDown), 0.55f);
 		if (NaturalGazeAngle(w, player)) LookAt(w, player);
-		g_watcherStatus = std::string(w->GetDisplayFullName()) + " neutral";
+		g_watcherStatus = std::string(w->GetDisplayFullName()) + Tr(" neutral");
 	}
 }
 
@@ -831,6 +831,6 @@ namespace Face::Engine
 	std::string WatcherStatus()
 	{
 		std::scoped_lock l(Settings::lock);
-		return Settings::Face::bWatcher ? detail::g_watcherStatus : "OFF";
+		return Settings::Face::bWatcher ? detail::g_watcherStatus : Tr("OFF");
 	}
 }

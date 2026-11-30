@@ -106,7 +106,7 @@ namespace Body
 		};
 		std::unordered_map<RE::FormID, PPAClaim> g_ppa;  // under g_lock
 		std::atomic<std::size_t> g_count{ 0 };
-		std::string g_status = "idle";
+		std::string g_status = Tr("idle");
 
 		float StyleScalar()
 		{
@@ -130,7 +130,7 @@ namespace Body
 			st.reported = false;
 			logger::info("Body: curl {:08X} {} at {:.0f}% for {:.1f} s", a->GetFormID(), a->GetDisplayFullName(), st.magnitude * 100.0f, hold);
 			g_count = g_states.size();
-			g_status = std::format("{}: curl {:.0f}%", a->GetDisplayFullName(), st.magnitude * 100.0f);
+			g_status = I18n::FmtTr("{}: curl {:.0f}%", a->GetDisplayFullName(), st.magnitude * 100.0f);
 		}
 
 		bool Animatable(RE::Actor* a)
@@ -470,15 +470,15 @@ namespace Body
 		g_states.clear();
 		g_ppa.clear();
 		g_count = 0;
-		g_status = "cleared";
+		g_status = Tr("cleared");
 	}
 
 	std::string Describe(RE::Actor* a)
 	{
-		if (!a) return "none";
+		if (!a) return Tr("none");
 		std::scoped_lock l(g_lock);
 		const auto id = a->GetFormID();
-		std::string claim = "none";
+		std::string claim = Tr("none");
 		if (const auto c = g_ppa.find(id); c != g_ppa.end()) claim = std::format("genitals={} hands={} (lapses in {:.1f} s)", c->second.genitals, c->second.hands, c->second.until - Scenes::Now());
 		const auto it = g_states.find(id);
 		if (it == g_states.end()) return "no bone state | PPA claim: " + claim;
@@ -492,7 +492,7 @@ namespace Body
 	std::string Status()
 	{
 		std::scoped_lock l(g_lock);
-		return std::format("{} ({} actor(s) curling)", g_status, g_states.size());
+		return I18n::FmtTr("{} ({} actor(s) curling)", g_status, g_states.size());
 	}
 
 	void Update(RE::Actor* a, float)

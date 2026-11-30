@@ -8,6 +8,7 @@
 #include "Compat.h"
 #include "Debug.h"
 #include "Exclusions.h"
+#include "GlyphPatch.h"
 #include "Face/Engine.h"
 #include "Face/Library.h"
 #include "Face/Output.h"
@@ -137,17 +138,20 @@ namespace
 	{
 		switch (a_msg->type) {
 		case SKSE::MessagingInterface::kDataLoaded:
+			// The menu framework rasterizes its fonts when its menu first opens: extend its Chinese
+			// glyph ranges now, while every SKSE plugin is loaded and before any atlas build.
+			Guarded("Chinese glyph ranges", UI::ExtendChineseGlyphRanges);
 			Guarded("OStim metadata", OStimData::Init);
 			Guarded("Expression library", Face::Library::Load);
-			Guarded("Face engine", Face::Engine::OnDataLoaded);
+			Guarded(Tr("Face engine"), Face::Engine::OnDataLoaded);
 			Guarded("Compatibility check", Compat::Detect);
 			Guarded("Actors left alone", Exclusions::Load);
-			Guarded("Living Skin", Skin::OnDataLoaded);
-			Guarded("Arousal", Arousal::Init);
+			Guarded(Tr("Living Skin"), Skin::OnDataLoaded);
+			Guarded(Tr("Arousal"), Arousal::Init);
 			Guarded("Lip-sync", LipSync::OnDataLoaded);
 #if !OSIS_LITE
 			Guarded("Voice model", VoiceModel::OnDataLoaded);
-			Guarded("Victim voice", Voice::OnDataLoaded);
+			Guarded(Tr("Victim voice"), Voice::OnDataLoaded);
 #endif
 			Guarded("Scene tracking", Scenes::Init);
 #if !OSIS_LITE

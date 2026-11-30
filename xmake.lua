@@ -54,6 +54,8 @@ local function osis_plugin(targetname, lite)
         if has_config("bio_tables") then
             add_defines("OSIS_BIO_TABLES=1")
         end
+        -- The UI is localized to Simplified Chinese: source and execution charset must both be UTF-8.
+        add_cxxflags("/utf-8", { force = true })
         add_includedirs("src", "include")
         -- SKSEMenuFramework.h is vendored and still uses <codecvt>.
         add_defines("_SILENCE_CXX17_CODECVT_HEADER_DEPRECATION_WARNING")

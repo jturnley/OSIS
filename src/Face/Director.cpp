@@ -154,11 +154,11 @@ namespace Face::Engine::detail
 		const char* ClimaxKindName(int kind)
 		{
 			switch (kind) {
-			case kStdLong: return "long";
-			case kStdShort: return "short";
-			case kRapidLong: return "rapid-long";
-			case kRapidShort: return "rapid-short";
-			default: return "template";
+			case kStdLong: return Tr("long");
+			case kStdShort: return Tr("short");
+			case kRapidLong: return Tr("rapid-long");
+			case kRapidShort: return Tr("rapid-short");
+			default: return Tr("template");
 			}
 		}
 
@@ -549,7 +549,7 @@ namespace Face::Engine::detail
 			// borrow the pool OStim has for being stimulated (the same files its self-stimulation actions use) instead.
 			// In at 22 excitement, out again below 12, so it does not flicker between the two.
 			if (havePool && resolved.underlyingWhy == "default") {
-				const bool idleNode = OStimData::HasAnySceneTag(*t.meta, OStimData::TagList{ "idle" }) || !t.meta->destination.empty();
+				const bool idleNode = OStimData::HasAnySceneTag(*t.meta, OStimData::TagList{ Tr("idle") }) || !t.meta->destination.empty();
 				s.libFallback = !idleNode && raw >= (s.libFallback ? 12 : 22);
 				if (s.libFallback) {
 					const auto* alt = Library::ActionTarget(female ? "femalemasturbation" : "malemasturbation");
@@ -595,7 +595,7 @@ namespace Face::Engine::detail
 						s.buildOption = ownOption;
 						s.buildRecent[static_cast<std::size_t>(s.buildRecentPos++ % static_cast<int>(s.buildRecent.size()))] = ownOption;
 						s.libLast = nullptr;
-						s.libLastName = "Own/" + Buildup::Name(ownOption);
+						s.libLastName = Tr("Own/") + Buildup::Name(ownOption);
 						Debug::Log(Debug::Cat::Face, "{}: build-up face picked: {} (stage {}, raw excitement {})", Debug::Label(a), s.libLastName, stage, raw);
 						s.libHave = true;
 					}
@@ -1322,7 +1322,7 @@ namespace Face::Engine::detail
 
 		void ClimaxMouth(Thread& t, Slot& s, RE::Actor* a, int arch)
 		{
-			SetOwners(s, s.faceOwner, "Climax mouth", "Climax eyes", s.headOwner);
+			SetOwners(s, s.faceOwner, Tr("Climax mouth"), Tr("Climax eyes"), s.headOwner);
 			const int tremor = (t.tick % 2) * 6;
 			if (arch == 1) {  // stoic: muted - the lips a little apart, the eyes a little narrowed, nothing strained (a shy one's guilt is overridden by now: it is a release)
 				ResetPh(a, 0.5f);
@@ -1414,13 +1414,13 @@ namespace Face::Engine::detail
 		if (!S::bHeadflow || !a) return;
 		if (HeadCommittedToAnimation(t, s, a)) {
 			ClearLook(a);
-			s.headOwner = "Animation head";
+			s.headOwner = Tr("Animation head");
 			Pulse::Emit("SLED_Headflow", t.id, a, 0.0f);
 			return;
 		}
 		if (s.arch == Pers::kCrazed && t.consent && dom != kDistress && dom != kAfterglow) {
 			// The head stays on the partner, through the climax: no throat arch, no look away when overwhelmed.
-			s.headOwner = "Fixed stare";
+			s.headOwner = Tr("Fixed stare");
 			return;
 		}
 		const float side = ((idx + Seed(a)) % 2) == 0 ? -55.0f : 55.0f;
@@ -1430,27 +1430,27 @@ namespace Face::Engine::detail
 			// keep facing the other actor (gaze decides where they look).
 			if (FaceVictim(t, s) && VictimReaction(arch) != Reaction::kDefiance) {
 				LookAtOffset(s, a, side, 0.0f, 72.0f + style * 4.0f);
-				s.headOwner = "Brace aversion";
+				s.headOwner = Tr("Brace aversion");
 				Pulse::Emit("SLED_Headflow", t.id, a, 1.0f);
 			} else {
-				s.headOwner = FaceVictim(t, s) ? "Defiant" : "Aggressor";
+				s.headOwner = FaceVictim(t, s) ? Tr("Defiant") : Tr("Aggressor");
 			}
 		} else if (dom == kAfterglow) {
 			LookAtOffset(s, a, side * 0.25f, 0.0f, 68.0f + style * 6.0f);
-			s.headOwner = "Afterglow drop";
+			s.headOwner = Tr("Afterglow drop");
 			Pulse::Emit("SLED_Headflow", t.id, a, 2.0f);
 		} else if (dom == kClimax && t.consent && !yieldMouth) {
 			const float z = phrase >= 3 ? 96.0f + style * 8.0f : 122.0f + style * 18.0f;
 			LookAtOffset(s, a, 0.0f, 0.0f, z);
-			s.headOwner = "Throat arch";
+			s.headOwner = Tr("Throat arch");
 			Pulse::Emit("SLED_Headflow", t.id, a, 3.0f);
 		} else if (S::bOverwhelmFace && overwhelm >= 0.72f && t.consent && !yieldMouth) {
 			LookAtOffset(s, a, side * 0.20f, 0.0f, 108.0f + style * 12.0f);
-			s.headOwner = "Overwhelm unfocus";
+			s.headOwner = Tr("Overwhelm unfocus");
 			Pulse::Emit("SLED_Headflow", t.id, a, 5.0f);
 		} else if (t.consent && arch == 3 && ShyConflict(dom, s.enj) > 0.2f && (phrase == 0 || phrase == 4 || scenario == 6)) {  // shy, while the hesitation lasts
 			LookAtOffset(s, a, side, 0.0f, 84.0f + style * 6.0f);
-			s.headOwner = "Shy turn-away";
+			s.headOwner = Tr("Shy turn-away");
 			Pulse::Emit("SLED_Headflow", t.id, a, 4.0f);
 		}
 	}
@@ -1715,10 +1715,10 @@ namespace Face::Engine::detail
 				usingLib ? s.libLastName : std::string("built-in template"), s.climaxFromPool, overriding, yieldMouth, victim, sub, asleep, gagC, gagR, blind);
 			Debug::Log(Debug::Cat::Face, "{}:   strength x{:.2f} (eyes) x{:.2f} (mouth) global {:.2f} ease {:.2f} s -> {}", Debug::Label(a), eStr, mStr, strength, ease, Debug::Preset(e));
 		}
-		SetOwners(s, usingLib ? "Library/" + s.libLastName + (s.libFallback ? " (no act in the scene: stimulation pool)" : "")
-				: (dom == kClimax && s.climaxFromPool ? "Climax/" + s.climaxName : std::string(DomName(dom)) + "/" + ScenarioName(scenario)),
-				yieldMouth ? MouthOwnerLabel(t, s, a, true) : (overriding ? "Library override/" + s.libOvrName : std::string("OSED arc")),
-			"Phrase " + std::to_string(phrase), "Pending gaze");
+		SetOwners(s, usingLib ? Tr("Library/") + s.libLastName + (s.libFallback ? Tr(" (no act in the scene: stimulation pool)") : "")
+				: (dom == kClimax && s.climaxFromPool ? Tr("Climax/") + s.climaxName : std::string(DomName(dom)) + "/" + ScenarioName(scenario)),
+				yieldMouth ? MouthOwnerLabel(t, s, a, true) : (overriding ? Tr("Library override/") + s.libOvrName : std::string(Tr("OSED arc"))),
+			Tr("Phrase ") + std::to_string(phrase), Tr("Pending gaze"));
 		PulseActor(t, s, a, dom, phrase, enjEff);
 		Pulse::Emit("SLED_Overwhelm", t.id, a, overwhelm);
 
@@ -1728,19 +1728,19 @@ namespace Face::Engine::detail
 
 		if (asleep) {
 			ClearLook(a);
-			s.eyeOwner = "Asleep";
-			s.headOwner = "Asleep";
+			s.eyeOwner = Tr("Asleep");
+			s.headOwner = Tr("Asleep");
 		} else if (blind) {
 			ClearLook(a);
-			s.headOwner = "Blindfold";
+			s.headOwner = Tr("Blindfold");
 		} else if (yieldMouth) {
 			ClearLook(a);
 			s.headOwner = MouthOwnerLabel(t, s, a, true);
 		} else if (S::bGaze) {
 			SetGaze(t, s, a, partner);
-			s.headOwner = "Gaze";
+			s.headOwner = Tr("Gaze");
 		} else {
-			s.headOwner = "Idle";
+			s.headOwner = Tr("Idle");
 		}
 		if (asleep) {
 			// head and eyes at rest

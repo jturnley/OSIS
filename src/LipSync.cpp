@@ -63,8 +63,8 @@ namespace LipSync
 		std::unordered_set<Key, KeyHash> g_silence;     // every voice-set file, muffled too (a victim's are muted)
 		std::atomic_bool g_silenceFrozen = false;       // g_silence is complete and read without a lock
 		std::atomic_bool g_ready = false;
-		std::string g_status = "not started";
-		std::string g_lastMatch = "none yet";
+		std::string g_status = Tr("not started");
+		std::string g_lastMatch = Tr("none yet");
 		std::size_t g_descriptors = 0;
 		std::vector<RE::FormID> g_moanForms;          // under g_lock: the voice sets' plain moan/climax/reaction descriptors, for PlayMoanOn
 		std::deque<std::uint32_t> g_ownSounds;        // under g_lock: sound ids PlayMoanOn started, newest last (capped)
@@ -492,7 +492,7 @@ namespace LipSync
 			const auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - t0).count();
 			{
 				std::scoped_lock l(g_lock);
-				g_status = std::format("{} of {} moan files decoded ({} unreadable encoding, {} not installed, {} ms)",
+				g_status = I18n::FmtTr("{} of {} moan files decoded ({} unreadable encoding, {} not installed, {} ms)",
 					decoded, g_wanted.size(), encoding, notFound, ms);
 			}
 			BuildLevels();
@@ -646,10 +646,10 @@ namespace LipSync
 		}
 		logger::info("Lip-sync: {} sound descriptors / {} files named by OStim voice sets", g_descriptors, g_wanted.size());
 		if (g_wanted.empty()) {
-			g_status = "no voice-set sounds found";
+			g_status = Tr("no voice-set sounds found");
 			return;
 		}
-		g_status = "decoding moan files...";
+		g_status = Tr("decoding moan files...");
 		const auto t0 = std::chrono::steady_clock::now();
 		std::size_t paired = 0;
 		auto files = PairSoundFiles(descs, paired);
@@ -856,7 +856,7 @@ namespace LipSync
 
 	std::string Describe(RE::Actor* a)
 	{
-		if (!a) return "none";
+		if (!a) return Tr("none");
 		const float now = Scenes::Now();
 		std::scoped_lock l(g_lock);
 		const auto id = a->GetFormID();
@@ -870,14 +870,14 @@ namespace LipSync
 		if (const auto b = g_busy.find(id); b != g_busy.end()) busy = std::max(0.0f, b->second - now);
 		const auto w = g_wait.find(id);
 		return std::format("{} | an OStim voice-set sound is expected for {:.1f} s more | mouth track {} | does not follow: {}", clip, busy,
-			Face::Output::HasMouthOverride(a) ? "playing" : "none", w != g_wait.end() ? w->second : std::string("-"));
+			Face::Output::HasMouthOverride(a) ? "playing" : Tr("none"), w != g_wait.end() ? w->second : std::string("-"));
 	}
 
 	std::string Status()
 	{
 		std::scoped_lock l(g_lock);
-		if (Face::Engine::FaceYielded()) return "stood down: an ahegao mod owns the faces";
-		return std::format("{}; last lip-synced: {}", g_status, g_lastMatch);
+		if (Face::Engine::FaceYielded()) return Tr("stood down: an ahegao mod owns the faces");
+		return I18n::FmtTr("{}; last lip-synced: {}", g_status, g_lastMatch);
 	}
 
 	std::size_t EnvelopeCount()
@@ -1021,17 +1021,17 @@ namespace LipSync
 		Played r;
 		auto* node = a_actor ? a_actor->Get3D() : nullptr;
 		if (!node) {
-			r.text = "no actor with a body to play on";
+			r.text = Tr("no actor with a body to play on");
 			return r;
 		}
 		auto* am = RE::BSAudioManager::GetSingleton();
 		if (!am) {
-			r.text = "audio manager not available";
+			r.text = Tr("audio manager not available");
 			return r;
 		}
 		auto* form = RE::TESForm::LookupByID<RE::BGSSoundDescriptorForm>(a_descriptor);
 		if (!form) {
-			r.text = std::format("descriptor {:08X} no longer resolves", a_descriptor);
+			r.text = I18n::FmtTr("descriptor {:08X} no longer resolves", a_descriptor);
 			return r;
 		}
 		constexpr int kMaxTries = 6;
@@ -1040,7 +1040,7 @@ namespace LipSync
 			RE::BSSoundHandle handle;
 			// Flags 0x10 is what OStim passes for its own moans.
 			if (!am->GetSoundHandle(handle, form, 0x10)) {
-				r.text = std::format("the engine would not build a sound from {:08X}", a_descriptor);
+				r.text = I18n::FmtTr("the engine would not build a sound from {:08X}", a_descriptor);
 				r.ok = false;
 				return r;
 			}
@@ -1064,8 +1064,8 @@ namespace LipSync
 			handle.Stop();  // a muted try of the wrong class: stopped, and another file is rolled
 			t_rejected = false;
 		}
-		r.text = std::format("{} {:08X} on {} (sound {}{})", r.ok ? "played" : "Play() failed for", a_descriptor, a_actor->GetDisplayFullName(), r.soundID,
-			r.tries > 1 ? std::format(", the {} try to get a file of the class asked for", r.tries) : std::string());
+		r.text = I18n::FmtTr("{} {:08X} on {} (sound {}{})", r.ok ? Tr("played") : Tr("Play() failed for"), a_descriptor, a_actor->GetDisplayFullName(), r.soundID,
+			r.tries > 1 ? I18n::FmtTr(", the {} try to get a file of the class asked for", r.tries) : std::string());
 		return r;
 	}
 
@@ -1074,7 +1074,7 @@ namespace LipSync
 		RE::FormID id = 0;
 		{
 			std::scoped_lock l(g_lock);
-			if (g_moanForms.empty()) return "no voice-set sound descriptors were found at load";
+			if (g_moanForms.empty()) return Tr("no voice-set sound descriptors were found at load");
 			thread_local std::mt19937 rng{ std::random_device{}() };
 			id = g_moanForms[std::uniform_int_distribution<std::size_t>(0, g_moanForms.size() - 1)(rng)];
 		}

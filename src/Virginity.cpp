@@ -115,7 +115,7 @@ namespace Virginity
 				if (name.empty()) continue;
 				if (kind == "dibella") a_into[name] = Faith::kDibella;
 				else if (kind == "religious") a_into[name] = Faith::kReligious;
-				else if (kind == "none") a_into[name] = Faith::kNone;
+				else if (kind == Tr("none")) a_into[name] = Faith::kNone;
 			}
 			(void)a_none;
 		}
@@ -146,7 +146,7 @@ namespace Virginity
 				ReadFaith(kReligion, g_faith);
 #endif
 				ReadFaith(kReligionUser, g_faithUser);
-				logger::info("First times: OVirginity Reflowered {}; {} always and {} never virgin by name (ovirginity_config.json); {} religious or Dibella names ({} of your own)", g_present ? "found" : "not found, so nothing here applies",
+				logger::info("First times: OVirginity Reflowered {}; {} always and {} never virgin by name (ovirginity_config.json); {} religious or Dibella names ({} of your own)", g_present ? Tr("found") : "not found, so nothing here applies",
 					g_alwaysVirgin.size(), g_neverVirgin.size(), g_faith.size(), g_faithUser.size());
 			});
 		}
@@ -693,7 +693,7 @@ namespace Virginity
 
 	std::string Describe(RE::Actor* a_actor)
 	{
-		if (!a_actor) return "none";
+		if (!a_actor) return Tr("none");
 		EnsureLoaded();
 		if (!V::bEnabled) return "first times are off";
 		if (!g_present) return "OVirginity Reflowered is not installed";
@@ -723,7 +723,7 @@ namespace Virginity
 	std::string Status()
 	{
 		EnsureLoaded();
-		return std::format("OVirginity Reflowered {}; {} first scene(s) given a personality and {} first time(s) this session", g_present ? "found" : "not found", g_firstTimes.load(), g_deflowered.load());
+		return I18n::FmtTr("OVirginity Reflowered {}; {} first scene(s) given a personality and {} first time(s) this session", g_present ? Tr("found") : Tr("not found"), g_firstTimes.load(), g_deflowered.load());
 	}
 
 	std::unordered_map<RE::FormID, Record> Snapshot()

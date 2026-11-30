@@ -52,7 +52,7 @@ namespace Skin
 		std::unordered_map<RE::FormID, State> g_states;
 		int g_faceSlots = 3;
 		bool g_autoBlush = false;
-		std::string g_status = "idle";
+		std::string g_status = Tr("idle");
 		std::unordered_set<std::string> g_missing;  // texture paths already warned about
 		std::unordered_set<RE::FormID> g_warnedFaceSlots;
 		RE::SpellItem* g_emoTears = nullptr;     // EmoTearsSpells.esp zzTearsTestAbility
@@ -164,7 +164,7 @@ namespace Skin
 			int slot = st.slot[effect];
 			if (path.empty()) {
 				// An effect with no texture set (the saliva one, by default) is off; said once, not at every toggle of the blush beside it.
-				const auto msg = std::format("no texture for effect {}", effect);
+				const auto msg = I18n::FmtTr("no texture for effect {}", effect);
 				static unsigned s_told = 0;
 				if (!(s_told & (1u << effect))) {
 					s_told |= 1u << effect;
@@ -177,11 +177,11 @@ namespace Skin
 				if (g_missing.insert(path).second) {
 					logger::warn("Living Skin: texture not found, that overlay is skipped: {}", path);
 				}
-				g_status = std::format("texture not found: {}", path);
+				g_status = I18n::FmtTr("texture not found: {}", path);
 				return;
 			}
 			if (slot < 0) {
-				const auto msg = std::format("no free face overlay slot (skee64.ini has {}, other mods hold the rest)", g_faceSlots);
+				const auto msg = I18n::FmtTr("no free face overlay slot (skee64.ini has {}, other mods hold the rest)", g_faceSlots);
 				if (g_status != msg) Debug::Log(Debug::Cat::Skin, "{}: {}", Debug::Label(a), msg);
 				g_status = msg;
 				return;
@@ -189,18 +189,18 @@ namespace Skin
 			// Slots are claimed once per 3D and written only when an effect first shows, so another mod may have taken this one in between (OCum's cum on the face, say): look again
 			// just before writing, and go to another slot rather than paint over what has been put there.
 			if (!Overlays::SlotUsable(a, true, slot, OurPaths())) {
-				Debug::Log(Debug::Cat::Skin, "{}: face slot {} now holds '{}' (another mod's), so the {} overlay is not written there; the slots are claimed again", Debug::Label(a), slot, Overlays::Peek(a, true, slot), std::array{ "blush", "saliva", "tear" }[effect]);
+				Debug::Log(Debug::Cat::Skin, "{}: face slot {} now holds '{}' (another mod's), so the {} overlay is not written there; the slots are claimed again", Debug::Label(a), slot, Overlays::Peek(a, true, slot), std::array{ Tr("blush"), Tr("saliva"), Tr("tear") }[effect]);
 				ReclaimFaceSlots(a, st);
 				slot = st.slot[effect];
 				if (slot < 0) {
-					const auto msg = std::format("no free face overlay slot (skee64.ini has {}, other mods hold the rest)", g_faceSlots);
+					const auto msg = I18n::FmtTr("no free face overlay slot (skee64.ini has {}, other mods hold the rest)", g_faceSlots);
 					if (g_status != msg) Debug::Log(Debug::Cat::Skin, "{}: {}", Debug::Label(a), msg);
 					g_status = msg;
 					return;
 				}
 			}
 			const auto node = Node(slot);
-			if (!st.on[effect]) Debug::Log(Debug::Cat::Skin, "{}: {} overlay applied in face slot {} at alpha {:.2f}, held {:.1f} s ({})", Debug::Label(a), std::array{ "blush", "saliva", "tear" }[effect], slot, alpha, holdSeconds, path);
+			if (!st.on[effect]) Debug::Log(Debug::Cat::Skin, "{}: {} overlay applied in face slot {} at alpha {:.2f}, held {:.1f} s ({})", Debug::Label(a), std::array{ Tr("blush"), Tr("saliva"), Tr("tear") }[effect], slot, alpha, holdSeconds, path);
 			Papyrus::AddOverlays(a);
 			Papyrus::SetOverlayTexture(a, st.female, node, path);
 			Papyrus::SetOverlayTint(a, st.female, node, kTint[effect]);
@@ -208,13 +208,13 @@ namespace Skin
 			Papyrus::SetOverlayAlpha(a, st.female, node, std::clamp(alpha, 0.0f, 1.0f));
 			st.on[effect] = true;
 			st.until[effect] = holdSeconds > 0.0f ? Scenes::Now() + holdSeconds : 0.0f;
-			g_status = std::format("{}: {} {:.0f}%", a->GetDisplayFullName(), std::array{ "blush", "saliva", "tear" }[effect], alpha * 100.0f);
+			g_status = std::format("{}: {} {:.0f}%", a->GetDisplayFullName(), std::array{ Tr("blush"), Tr("saliva"), Tr("tear") }[effect], alpha * 100.0f);
 		}
 
 		void Clear(RE::Actor* a, State& st, int effect)
 		{
 			if (!st.on[effect]) return;
-			Debug::Log(Debug::Cat::Skin, "{}: {} overlay cleared (slot {})", Debug::Label(a), std::array{ "blush", "saliva", "tear" }[effect], st.slot[effect]);
+			Debug::Log(Debug::Cat::Skin, "{}: {} overlay cleared (slot {})", Debug::Label(a), std::array{ Tr("blush"), Tr("saliva"), Tr("tear") }[effect], st.slot[effect]);
 			// The slot this effect was painted into, not a recomputed one: clearing the wrong node
 			// would wipe whatever mod now holds it.
 			if (const int slot = st.slot[effect]; slot >= 0) Papyrus::ClearOverlay(a, st.female, Node(slot));
@@ -261,7 +261,7 @@ namespace Skin
 			SetModifier(a, kSquintL, 0.14f, 0.8f);
 			SetModifier(a, kSquintR, 0.14f, 0.8f);
 			st.until[kTear] = Scenes::Now() + 4.0f;
-			g_status = std::format("{}: tear expression", a->GetDisplayFullName());
+			g_status = I18n::FmtTr("{}: tear expression", a->GetDisplayFullName());
 		}
 
 		constexpr float kTearCooldown = 20.0f;
@@ -344,9 +344,9 @@ namespace Skin
 		g_autoBlush = FsUtil::TextureExists(kAutoBlush);
 #if !OSIS_LITE
 		if (auto* dh = RE::TESDataHandler::GetSingleton()) g_emoTears = dh->LookupForm<RE::SpellItem>(0xD65, "EmoTearsSpells.esp");
-		logger::info("Living Skin: Emotional Tears Effect {}", g_emoTears ? "found" : "not installed");
+		logger::info("Living Skin: Emotional Tears Effect {}", g_emoTears ? Tr("found") : Tr("not installed"));
 #endif
-		logger::info("Living Skin: {} face overlay slots; Female Makeup Suite cheek blush {}", g_faceSlots, g_autoBlush ? "found" : "not found");
+		logger::info("Living Skin: {} face overlay slots; Female Makeup Suite cheek blush {}", g_faceSlots, g_autoBlush ? Tr("found") : Tr("not found"));
 	}
 
 	int FaceOverlaySlots() { return g_faceSlots; }
@@ -401,11 +401,11 @@ namespace Skin
 				// RaceMenu ships three slots; two mods writing blush into that pool is how an
 				// overlay ends up black or missing. The face is theirs, and so are its overlays.
 				Clear(b.actor, st, kBlush);
-				g_status = "blush yielded to an ahegao mod";
+				g_status = Tr("blush yielded to an ahegao mod");
 			} else if (Face::Engine::OBlushPresent()) {
 				// OBlush already blushes the face; two blush layers look like a rash.
 				Clear(b.actor, st, kBlush);
-				g_status = "blush yielded to OBlush";
+				g_status = Tr("blush yielded to OBlush");
 			} else {
 				// Face and body flush together: the softbody arousal level can carry the blush too.
 				// A stoic is not excited by it: no blush from the excitement, only the arousal module's flush for the last seconds before an
@@ -496,7 +496,7 @@ namespace Skin
 			}
 		}
 		g_emoLeftovers.clear();
-		g_status = "cleared";
+		g_status = Tr("cleared");
 	}
 
 	bool EmoTearsFound() { return g_emoTears != nullptr; }
@@ -589,16 +589,16 @@ namespace Skin
 
 	std::string Describe(RE::Actor* a)
 	{
-		if (!a) return "none";
+		if (!a) return Tr("none");
 		std::scoped_lock l(g_lock);
 		const auto it = g_states.find(a->GetFormID());
 		if (it == g_states.end()) return "no overlay state";
 		const auto& st = it->second;
 		const float now = Scenes::Now();
 		std::string out;
-		static constexpr std::array names{ "blush", "saliva", "tear" };
+		const std::array names{ Tr("blush"), Tr("saliva"), Tr("tear") };
 		for (int e = 0; e < kCount; ++e) {
-			out += std::format("{}{} {} (slot {}{})", out.empty() ? "" : " | ", names[static_cast<std::size_t>(e)], st.on[static_cast<std::size_t>(e)] ? "on" : "off", st.slot[static_cast<std::size_t>(e)],
+			out += std::format("{}{} {} (slot {}{})", out.empty() ? "" : " | ", names[static_cast<std::size_t>(e)], st.on[static_cast<std::size_t>(e)] ? Tr("on") : Tr("off"), st.slot[static_cast<std::size_t>(e)],
 				st.on[static_cast<std::size_t>(e)] && st.until[static_cast<std::size_t>(e)] > 0.0f ? std::format(", {:.1f} s left", st.until[static_cast<std::size_t>(e)] - now) : std::string());
 		}
 		return out + std::format(" | blush alpha {:.2f} | female={} distress={} victim={} broken={} | saliva beats {}", st.blushAlpha, st.female, st.distress, st.victim, st.broken, st.salivaCount);
@@ -624,6 +624,6 @@ namespace Skin
 	std::string Status()
 	{
 		std::scoped_lock l(g_lock);
-		return std::format("{} ({} actor(s) tracked)", g_status, g_states.size());
+		return I18n::FmtTr("{} ({} actor(s) tracked)", g_status, g_states.size());
 	}
 }

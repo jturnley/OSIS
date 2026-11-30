@@ -39,7 +39,7 @@ namespace Moans
 		std::uint32_t g_climaxPlayed = 0;
 		std::uint32_t g_climaxNone = 0;  // an orgasm with no climax we could play (no set, or no entry fits): OStim's sound is muted too, so it is silent
 		std::uint32_t g_climaxLeft = 0;  // sets whose climax has dialogue, left to OStim
-		std::string g_last = "none yet";
+		std::string g_last = Tr("none yet");
 		std::size_t g_actors = 0;
 
 		struct Cfg
@@ -181,7 +181,7 @@ namespace Moans
 			if (!played.ok) {
 				std::scoped_lock l(g_statusLock);
 				++g_failed;
-				g_last = "climax failed: " + played.text;
+				g_last = Tr("climax failed: ") + played.text;
 				if (g_failed <= 5) logger::warn("Moans: {}", played.text);
 				return false;
 			}
@@ -193,8 +193,8 @@ namespace Moans
 
 			std::scoped_lock l(g_statusLock);
 			++g_climaxPlayed;
-			g_last = std::format("{}: CLIMAX, {} stage {} (the scene says {}, personality shift {:+d}; {} list), volume {:.2f}, loudness classes asked for {:03b}, {} play(s) to get one", a_actor->GetDisplayFullName(),
-				resolved.set->name, choice.index, natural.index, shift, choice.muffled ? "muffled" : "plain", volume, a_cfg.select ? plan.classMask : 0u, played.tries);
+			g_last = I18n::FmtTr("{}: CLIMAX, {} stage {} (the scene says {}, personality shift {:+d}; {} list), volume {:.2f}, loudness classes asked for {:03b}, {} play(s) to get one", a_actor->GetDisplayFullName(),
+				resolved.set->name, choice.index, natural.index, shift, choice.muffled ? Tr("muffled") : Tr("plain"), volume, a_cfg.select ? plan.classMask : 0u, played.tries);
 			if (g_climaxPlayed <= 3) logger::info("Moans: {}", g_last);
 			Debug::Log(Debug::Cat::Moan, "{}", g_last);
 			return true;
@@ -289,7 +289,7 @@ namespace Moans
 			if (!played.ok) {
 				std::scoped_lock l(g_statusLock);
 				++g_failed;
-				g_last = "failed: " + played.text;
+				g_last = Tr("failed: ") + played.text;
 				if (g_failed <= 5) logger::warn("Moans: {}", played.text);
 				return defer(2.0f, "the sound could not be played");
 			}
@@ -302,8 +302,8 @@ namespace Moans
 
 			std::scoped_lock l(g_statusLock);
 			++g_played;
-			g_last = std::format("{}: {} stage {} (the scene says {}, personality shift {:+d}; {} list), volume {:.2f}, loudness classes asked for {:03b}, {} play(s) to get one, then {:.2f} s", a_actor->GetDisplayFullName(),
-				resolved.set->name, choice.index, natural.index, shift, choice.muffled ? "muffled" : "plain", volume, a_cfg.select ? plan.classMask : 0u, played.tries, interval);
+			g_last = I18n::FmtTr("{}: {} stage {} (the scene says {}, personality shift {:+d}; {} list), volume {:.2f}, loudness classes asked for {:03b}, {} play(s) to get one, then {:.2f} s", a_actor->GetDisplayFullName(),
+				resolved.set->name, choice.index, natural.index, shift, choice.muffled ? Tr("muffled") : Tr("plain"), volume, a_cfg.select ? plan.classMask : 0u, played.tries, interval);
 			if (g_played <= 3) logger::info("Moans: first moans: {}", g_last);
 			st.gate.clear();
 			Debug::Log(Debug::Cat::Moan, "{}", g_last);
@@ -349,7 +349,7 @@ namespace Moans
 
 	std::string Describe(RE::Actor* a)
 	{
-		if (!a) return "none";
+		if (!a) return Tr("none");
 		const auto it = g_state.find(a->GetFormID());
 		if (it == g_state.end()) return "not tracked (the takeover is off, or they are not painted)";
 		const auto& st = it->second;
@@ -362,22 +362,21 @@ namespace Moans
 	{
 		const auto cfg = ReadCfg();
 		std::scoped_lock l(g_statusLock);
-		if (!cfg.enabled) return "off";
-		return std::format(
-			"on, {} actor(s); {} moans and {} climaxes played, {} failed, {} with no entry fitting, {} with no voice set, {} not allowed by the scene; "
+		if (!cfg.enabled) return Tr("off");
+		return I18n::FmtTr("on, {} actor(s); {} moans and {} climaxes played, {} failed, {} with no entry fitting, {} with no voice set, {} not allowed by the scene; "
 			"climaxes: {} with nothing to play, {} left to OStim (the set has climax dialogue). Interval and volume: {}. Last: {}",
 			g_actors, g_played, g_climaxPlayed, g_failed, g_noEntry, g_noSet, g_notAllowed, g_climaxNone, g_climaxLeft,
-			cfg.fromOStim ? "OStim's" : "OSIS's own", g_last);
+			cfg.fromOStim ? Tr("OStim's") : Tr("OSIS's own"), g_last);
 	}
 
 	bool OStimSettings(std::string& a_text)
 	{
 		float lo = 0.0f, hi = 0.0f, vol = 1.0f;
 		if (!ReadOStimSettings(lo, hi, vol)) {
-			a_text = "OStim's moan settings could not be read (OStim.esp not found); OSIS's own are used.";
+			a_text = Tr("OStim's moan settings could not be read (OStim.esp not found); OSIS's own are used.");
 			return false;
 		}
-		a_text = std::format("OStim's settings right now: a moan every {:.1f} to {:.1f} s, volume {:.2f}.", lo, hi, vol);
+		a_text = I18n::FmtTr("OStim's settings right now: a moan every {:.1f} to {:.1f} s, volume {:.2f}.", lo, hi, vol);
 		return true;
 	}
 }

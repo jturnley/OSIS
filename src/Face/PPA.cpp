@@ -309,7 +309,7 @@ namespace Face::PPA
 					const bool isOurs = name == kOsisFile && IsOurs(path);
 					std::ifstream of(path);
 					if (!of) continue;
-					Parse(of, isOurs ? name : name + (name == kOsisFile ? " (not OSIS's)" : ""), c);
+					Parse(of, isOurs ? name : name + (name == kOsisFile ? Tr(" (not OSIS's)") : ""), c);
 					c.osisFile = c.osisFile || isOurs;
 					++c.overrideFiles;
 				}
@@ -327,21 +327,21 @@ namespace Face::PPA
 			if (!c.installed || !c.readable || !c.expressionSystem || !w || !w->phonemes) return {};
 			std::string what;
 			if (w->overrideModifiers) what = "OverrideModifiers";
-			if (w->overrideExpressions) what += std::string(what.empty() ? "" : " and ") + "OverrideExpressions";
+			if (w->overrideExpressions) what += std::string(what.empty() ? "" : Tr(" and ")) + "OverrideExpressions";
 			if (what.empty()) return {};
-			return std::format("PPA's mouth preset in {} (priority {:.0f}) sets {} = true: while it plays on a blowjob it zeroes the eyes, brows"
+			return I18n::FmtTr("PPA's mouth preset in {} (priority {:.0f}) sets {} = true: while it plays on a blowjob it zeroes the eyes, brows"
 				"{} that OSIS writes. 'Keep OSIS's eyes and brows' on the Face > Mouth page writes an override that switches that off.",
-				w->source, w->priority, what, w->overrideExpressions ? " and mood" : "");
+				w->source, w->priority, what, w->overrideExpressions ? Tr(" and mood") : "");
 		}
 
 		// The text of OSIS's override: a copy of the preset with its two zeroing switches off and a higher Priority.
 		std::string BuildOverride(const Preset& a_winner, long long a_priority)
 		{
 			std::string out;
-			out += std::string(kMarker) + " - written by OSIS (OStim Standalone Immersive Sex); delete this file, or use 'Restore PPA's own setting' in\n";
-			out += "# OSIS's menu, to put PPA back exactly as your other mods configure it.\n";
-			out += "# It copies the mouth preset from " + a_winner.source + " with OverrideModifiers and OverrideExpressions off, so PPA keeps\n";
-			out += "# the mouth and its morphs on a blowjob but leaves the eyes, brows and mood to OSIS. PPA reads it at startup or on its reload key.\n";
+			out += std::string(kMarker) + Tr(" - written by OSIS (OStim Standalone Immersive Sex); delete this file, or use 'Restore PPA's own setting' in\n");
+			out += Tr("# OSIS's menu, to put PPA back exactly as your other mods configure it.\n");
+			out += Tr("# It copies the mouth preset from ") + a_winner.source + Tr(" with OverrideModifiers and OverrideExpressions off, so PPA keeps\n");
+			out += Tr("# the mouth and its morphs on a blowjob but leaves the eyes, brows and mood to OSIS. PPA reads it at startup or on its reload key.\n");
 			out += "Inherits = \"Any\"\n\n";
 
 			// The copy says its own Priority once: in place of the original's line, or straight after the header when
@@ -469,15 +469,15 @@ namespace Face::PPA
 	std::string Status()
 	{
 		std::scoped_lock l(g_lock);
-		if (!g_cfg.installed) return "not installed";
-		if (!g_cfg.readable) return "installed, its config could not be read";
-		if (!g_cfg.expressionSystem) return "installed, expression system off: it will not touch the face";
+		if (!g_cfg.installed) return Tr("not installed");
+		if (!g_cfg.readable) return Tr("installed, its config could not be read");
+		if (!g_cfg.expressionSystem) return Tr("installed, expression system off: it will not touch the face");
 		const auto* w = g_cfg.Winner();
-		if (!w) return "installed, no facial preset for the mouth: it will not touch the face";
-		auto s = std::format("installed, {} facial preset(s) for the mouth across {} override file(s); the one that plays is in {} (priority {:.0f}){}",
+		if (!w) return Tr("installed, no facial preset for the mouth: it will not touch the face");
+		auto s = I18n::FmtTr("installed, {} facial preset(s) for the mouth across {} override file(s); the one that plays is in {} (priority {:.0f}){}",
 			g_cfg.mouthPresets.size(), g_cfg.overrideFiles, w->source, w->priority,
-			w->phonemes ? ", it sets the mouth phonemes" : ", it does not set phonemes, so OSIS keeps the mouth");
-		if (g_changedThisSession) s += "; OSIS changed its override this session - PPA picks that up on its reload key or after a restart";
+			w->phonemes ? Tr(", it sets the mouth phonemes") : Tr(", it does not set phonemes, so OSIS keeps the mouth"));
+		if (g_changedThisSession) s += Tr("; OSIS changed its override this session - PPA picks that up on its reload key or after a restart");
 		return s;
 	}
 
@@ -488,28 +488,28 @@ namespace Face::PPA
 			std::scoped_lock l(g_lock);
 			c = g_cfg;
 		}
-		if (!c.installed || !c.readable) return { false, "PPA is not installed, or its config could not be read." };
+		if (!c.installed || !c.readable) return { false, Tr("PPA is not installed, or its config could not be read.") };
 		const auto* w = c.Winner(false);
-		if (!w || !w->phonemes) return { false, "PPA has no mouth preset to adjust." };
+		if (!w || !w->phonemes) return { false, Tr("PPA has no mouth preset to adjust.") };
 		if (!w->overrideModifiers && !w->overrideExpressions) {
-			return { false, std::format("PPA's mouth preset ({}) does not take the eyes or brows, so there is nothing to change.", w->source) };
+			return { false, I18n::FmtTr("PPA's mouth preset ({}) does not take the eyes or brows, so there is nothing to change.", w->source) };
 		}
-		if (w->block.empty()) return { false, "Could not read that preset's lines." };
-		if (w->priority >= 2147483000.0) return { false, "That preset's Priority is too high to outrank." };
+		if (w->block.empty()) return { false, Tr("Could not read that preset's lines.") };
+		if (w->priority >= 2147483000.0) return { false, Tr("That preset's Priority is too high to outrank.") };
 		const long long priority = static_cast<long long>(std::floor(w->priority)) + 1;
 
 		const auto path = OsisPath();
 		std::error_code ec;
 		if (std::filesystem::exists(path, ec) && !IsOurs(path)) {
-			return { false, std::format("{} already exists and is not OSIS's; it was left alone.", kOsisFile) };
+			return { false, I18n::FmtTr("{} already exists and is not OSIS's; it was left alone.", kOsisFile) };
 		}
 		std::filesystem::create_directories(path.parent_path(), ec);
 		const auto text = BuildOverride(*w, priority);
 		{
 			std::ofstream out(path, std::ios::binary | std::ios::trunc);
-			if (!out) return { false, "Could not write the override file." };
+			if (!out) return { false, Tr("Could not write the override file.") };
 			out << text;
-			if (!out) return { false, "Could not write the override file." };
+			if (!out) return { false, Tr("Could not write the override file.") };
 		}
 		{
 			std::scoped_lock l(g_lock);
@@ -518,23 +518,23 @@ namespace Face::PPA
 		Load();
 		logger::info("PPA: wrote {} - a copy of the mouth preset in {} (priority {} -> {}) with OverrideModifiers and OverrideExpressions off", kOsisFile, w->source,
 			static_cast<long long>(w->priority), priority);
-		return { true, std::format("OSIS now keeps the eyes and brows on blowjobs. {}{}", kReloadNote,
-						UnderModOrganizer() ? " Mod Organizer put the file in your overwrite folder." : "") };
+		return { true, I18n::FmtTr("OSIS now keeps the eyes and brows on blowjobs. {}{}", Tr(kReloadNote),
+						UnderModOrganizer() ? Tr(" Mod Organizer put the file in your overwrite folder.") : "") };
 	}
 
 	Result RestoreDefault()
 	{
 		const auto path = OsisPath();
 		std::error_code ec;
-		if (!std::filesystem::exists(path, ec)) return { false, "OSIS has no override file to remove." };
-		if (!IsOurs(path)) return { false, std::format("{} is not OSIS's; it was left alone.", kOsisFile) };
-		if (!std::filesystem::remove(path, ec) || ec) return { false, "Could not delete the override file." };
+		if (!std::filesystem::exists(path, ec)) return { false, Tr("OSIS has no override file to remove.") };
+		if (!IsOurs(path)) return { false, I18n::FmtTr("{} is not OSIS's; it was left alone.", kOsisFile) };
+		if (!std::filesystem::remove(path, ec) || ec) return { false, Tr("Could not delete the override file.") };
 		{
 			std::scoped_lock l(g_lock);
 			g_changedThisSession = true;
 		}
 		Load();
 		logger::info("PPA: removed {}; PPA is as its other mods configure it", kOsisFile);
-		return { true, std::format("OSIS's override is gone; PPA is as your other mods set it. {}", kReloadNote) };
+		return { true, I18n::FmtTr("OSIS's override is gone; PPA is as your other mods set it. {}", Tr(kReloadNote)) };
 	}
 }
